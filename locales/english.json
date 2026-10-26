@@ -1,0 +1,222 @@
+{
+  "brand": {
+    "name": "Farm Dost",
+    "nameUrdu": "فارم دوست",
+    "tagline": "Smart Dairy Farm Management Solution",
+    "subTagline": "Empowering dairy farmers with digital milk, livestock, payroll, and expense intelligence.",
+    "badge": "Modern Dairy OS"
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Features",
+    "milkTracking": "Milk Tracking",
+    "livestock": "Animal Herd",
+    "staff": "Staff & Payroll",
+    "expenses": "Expenses",
+    "testimonials": "Success Stories",
+    "login": "Sign In",
+    "getStarted": "Get Started Free"
+  },
+  "hero": {
+    "badge": "All-in-One Dairy Farm Tech",
+    "titleLine1": "Take Complete Control of",
+    "titleLine2": "Your Dairy Farm Business",
+    "titleLine3": "In One Powerful Portal.",
+    "titlePart1": "Take Complete Control of",
+    "titleHighlight": "Your Dairy Farm Business",
+    "titlePart2": "In One Powerful Portal.",
+    "subtitle": "Stop guessing your profits. Farm Dost helps modern dairy owners precisely track daily milk yields, livestock health, employee payroll & advances, and daily expenses in real time.",
+    "ctaPrimary": "Get Started",
+    "ctaSecondary": "Explore Interactive Tour",
+    "statsLiters": "25,000+ Liters",
+    "statsLitersDesc": "Milk Tracked Daily",
+    "statsAnimals": "1,200+ Cattle",
+    "statsAnimalsDesc": "Healthy Herd Logged",
+    "statsAccuracy": "99.8%",
+    "statsAccuracyDesc": "Financial Accuracy",
+    "statsSavings": "25% Savings",
+    "statsSavingsDesc": "Reduced Feed Wastage",
+    "floatingCard1Title": "Morning Milking Complete",
+    "floatingCard1Detail": "342 Liters • Avg Fat 4.2%",
+    "floatingCard2Title": "Feed & Fodder Expense",
+    "floatingCard2Detail": "Rs. 18,500 logged today"
+  },
+  "features": {
+    "badge": "Built Exclusively for Dairy Owners",
+    "title": "Everything You Need to Run a Profitable Dairy Farm",
+    "subtitle": "No complicated paperwork. Every module is crafted to simplify your daily farm operations, from milking time to monthly employee salaries.",
+    "milk": {
+      "tag": "Production Tracking",
+      "title": "Daily Milk Yield & Sales Tracking",
+      "desc": "Log morning and evening milk quantities per animal or batch. Track fat percentage, SNF, bulk customer dispatch, and pending receivables automatically."
+    },
+    "animal": {
+      "tag": "Livestock Management",
+      "title": "Cattle Health, Breeding & Lifecycle",
+      "desc": "Keep individual profiles for cows and buffaloes with tag numbers, pedigree, artificial insemination cycles, calving dates, vaccination schedules, and daily feed requirements."
+    },
+    "staff": {
+      "tag": "Workforce & Salaries",
+      "title": "Farm Staff Attendance & Payroll",
+      "desc": "Effortlessly manage milkers, farm hands, and drivers. Record daily attendance, salary advances (پیشگی), food allowances, and generate transparent monthly payslips."
+    },
+    "expenses": {
+      "tag": "Financial Intelligence",
+      "title": "360° Dairy Expenses & Profit Ledger",
+      "desc": "Categorize every rupee spent: green fodder (چارہ), dry silage, concentrate (ونڈا), veterinary medications, diesel, electricity, and maintenance. Know your true cost per liter."
+    },
+    "analytics": {
+      "tag": "Smart Insights",
+      "title": "Visual Reports & Profitability",
+      "desc": "Understand your peak producing cows, feed-to-milk conversion ratios, and net monthly cash flow with automated charts and WhatsApp reports."
+    },
+    "offline": {
+      "tag": "High Reliability",
+      "title": "Bilingual & Works on Any Device",
+      "desc": "Designed with high-contrast, clean modern fonts in both Urdu and English so anyone from the farm supervisor to the owner can use it seamlessly."
+    }
+  },
+  "interactivePreview": {
+    "badge": "Live Portal Experience",
+    "title": "Designed for Real Dairy Daily Operations",
+    "subtitle": "Switch between core modules to see how simple yet powerful your farm workflow becomes.",
+    "tabs": {
+      "milk": "Milk Register",
+      "animals": "Livestock Herd",
+      "staff": "Staff Payroll",
+      "expenses": "Expense Ledger"
+    },
+    "milkTab": {
+      "header": "Daily Milk Production Summary",
+      "date": "Today, Oct 26",
+      "colAnimal": "Cattle Tag",
+      "colMorning": "Morning (L)",
+      "colEvening": "Evening (L)",
+      "colTotal": "Daily Total",
+      "colFat": "Fat %",
+      "colStatus": "Quality Grade",
+      "row1Animal": "Sahiwal #104 (Suraiyya)",
+      "row2Animal": "Holstein Friesian #208 (Daisy)",
+      "row3Animal": "Nili-Ravi Buffalo #312 (Heer)",
+      "row4Animal": "Jersey Cross #145 (Rani)",
+      "gradeA": "Grade A Premium",
+      "gradeB": "Standard"
+    },
+    "animalTab": {
+      "header": "Livestock Health & Insemination Status",
+      "cow1": "Tag #HF-208 • Holstein Friesian",
+      "cow1Status": "In Lactation • Day 112",
+      "cow1Detail": "Vaccination due in 8 days (FMD booster)",
+      "cow2": "Tag #NR-312 • Nili-Ravi Buffalo",
+      "cow2Status": "Confirmed Pregnant (7th Month)",
+      "cow2Detail": "Expected calving: Dec 2026 • Dry period started",
+      "cow3": "Tag #SH-104 • Pure Sahiwal",
+      "cow3Status": "Heat Detection Alert",
+      "cow3Detail": "AI Scheduled with Semen Bull #A-44"
+    },
+    "staffTab": {
+      "header": "Farm Workers & Monthly Advances",
+      "worker1": "Muhammad Rafiq (Head Milker)",
+      "worker1Salary": "Base: Rs. 42,000 / mo",
+      "worker1Advance": "Advance Taken: Rs. 6,000",
+      "worker1Net": "Net Payable: Rs. 36,000",
+      "worker2": "Rashid Ali (Fodder & Feed Handler)",
+      "worker2Salary": "Base: Rs. 32,000 / mo",
+      "worker2Advance": "Advance Taken: Rs. 2,000",
+      "worker2Net": "Net Payable: Rs. 30,000",
+      "statusPaid": "Active & Verified"
+    },
+    "expenseTab": {
+      "header": "Today's Dairy Expense Breakdown",
+      "item1": "Green Corn Fodder (سبز چارہ - 3 Trolleys)",
+      "item1Cost": "Rs. 24,000",
+      "item1Cat": "Feed & Silage",
+      "item2": "Dairy Feed Wanda (ونڈا - 10 Bags 40kg)",
+      "item2Cost": "Rs. 38,500",
+      "item2Cat": "Feed & Silage",
+      "item3": "Veterinary Calcium & Dewormer",
+      "item3Cost": "Rs. 6,800",
+      "item3Cat": "Medicine & Vet",
+      "item4": "Tube Well Electricity Units",
+      "item4Cost": "Rs. 12,200",
+      "item4Cat": "Utilities"
+    }
+  },
+  "comparison": {
+    "badge": "Why Upgrade?",
+    "title": "From Cluttered Paper Registers to Instant Clarity",
+    "subtitle": "Stop losing money on forgotten salary advances, untracked milk spills, and untracked feed wastage.",
+    "oldWayTitle": "Traditional Notebooks & Registers",
+    "oldItem1": "Torn pages, lost records of milk deliveries and customer dues.",
+    "oldItem2": "Disputes with farm staff over unrecorded salary advances (پیشگی).",
+    "oldItem3": "No clue about individual cow feed cost versus milk output.",
+    "oldItem4": "Surprise losses at month end due to unmanaged daily cash expenses.",
+    "newWayTitle": "With Farm Dost Digital Portal",
+    "newItem1": "Instant bilingual dashboard with cloud backup and zero paper loss.",
+    "newItem2": "Crystal-clear staff salary ledger with WhatsApp slip receipts.",
+    "newItem3": "Accurate cost-per-liter calculation to maximize monthly profits.",
+    "newItem4": "Automated alerts for cattle vaccinations, pregnancy, and dry cycles."
+  },
+  "testimonials": {
+    "badge": "Farmer Trust",
+    "title": "Loved by Modern Dairy Farm Owners",
+    "subtitle": "Hear from dairy farm managers who transformed their operations using Farm Dost.",
+    "review1": {
+      "quote": "Before Farm Dost, tracking staff advances and daily silage expenses was a weekly headache. Now I see our net milk profit every evening right on my phone.",
+      "name": "Chaudhry Tariq Gujjar",
+      "farm": "Al-Rehman Dairy Farm, Sahiwal",
+      "size": "180 Head of Cattle"
+    },
+    "review2": {
+      "quote": "The Urdu interface made it so easy for my farm manager to enter morning and evening milking without any training. Our feed wastage dropped by 20% in two months.",
+      "name": "Haji Ghulam Rasool",
+      "farm": "Pak Dairies, Okara",
+      "size": "95 Head of Cattle"
+    },
+    "review3": {
+      "quote": "Knowing exactly which cow is producing profitable milk and having pregnancy dates tracked automatically saves us hundreds of thousands every year.",
+      "name": "Dr. Waqas Ahmed",
+      "farm": "Green Valley Agro, Gujranwala",
+      "size": "260 Head of Cattle"
+    }
+  },
+  "cta": {
+    "title": "Ready to Modernize Your Dairy Farm?",
+    "subtitle": "Join progressive dairy owners who track their milk, cattle health, staff payroll, and farm expenses with total clarity.",
+    "button": "Create Your Farm Account",
+    "contact": "Talk with Farm Consultant",
+    "guarantee": "No credit card required • Bilingual Urdu/English • Free onboarding support"
+  },
+  "auth": {
+    "login": {
+      "metaTitle": "Sign In to Farm Dost Portal",
+      "title": "Welcome Back",
+      "subtitle": "Enter your credentials to access your dairy farm dashboard.",
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "e.g. owner@dairy.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me for 30 days",
+      "forgotPassword": "Forgot password?",
+      "submitBtn": "Sign In to Portal",
+      "submittingBtn": "Signing in...",
+      "noAccount": "Don't have a farm account yet?",
+      "registerLink": "Register your farm",
+      "demoCreds": "Demo Login: admin@farmdost.com / password123",
+      "backToHome": "Return to Homepage",
+      "quoteBadge": "Dairy Farmer Intelligence",
+      "quoteTitle": "“A disciplined dairy farm is a profitable dairy farm.”",
+      "quoteSubtitle": "Every liter counted. Every animal cared for. Every rupee accounted for."
+    }
+  },
+  "footer": {
+    "about": "Farm Dost is the specialized digital management system crafted specifically for progressive dairy farm owners in Pakistan and beyond.",
+    "linksHeader": "Quick Links",
+    "modulesHeader": "Key Modules",
+    "contactHeader": "Dairy Helpdesk",
+    "phone": "+92 (300) 123-4567",
+    "email": "support@farmdost.com",
+    "address": "Lahore / Sahiwal / Multan Agri Tech Hub",
+    "copyright": "© 2026 Farm Dost Technologies. All rights reserved."
+  }
+}
