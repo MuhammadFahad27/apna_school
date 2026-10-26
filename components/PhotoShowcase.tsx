@@ -19,7 +19,7 @@ export function PhotoShowcase() {
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
             className="space-y-3"
           >
             <div className="relative aspect-[3/2] w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-2xs group">
@@ -48,7 +48,7 @@ export function PhotoShowcase() {
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.21, 0.47, 0.32, 0.98] }}
+            transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
             className="space-y-3"
           >
             <div className="relative aspect-[3/2] w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-2xs group">
