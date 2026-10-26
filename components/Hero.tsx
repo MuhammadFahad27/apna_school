@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { useTranslation } from "@/lib/i18n";
 import { ArrowRight } from "lucide-react";
 import { AndroidPhoneMockup } from "./AndroidPhoneMockup";
@@ -10,7 +10,7 @@ import { AndroidPhoneMockup } from "./AndroidPhoneMockup";
 export function Hero() {
   const { t } = useTranslation();
 
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -21,7 +21,7 @@ export function Hero() {
     },
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     hidden: { opacity: 0, y: 12 },
     visible: {
       opacity: 1,
