@@ -18,6 +18,10 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [loginSuccess, setLoginSuccess] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<
+    "idle" | "checking" | "success" | "error"
+  >("idle");
+  const [backendMessage, setBackendMessage] = useState("");
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -26,6 +30,38 @@ export default function LoginPage() {
       setIsLoading(false);
       setLoginSuccess(true);
     }, 900);
+  };
+
+  const checkBackendConnection = async () => {
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+    if (!backendUrl) {
+      setBackendStatus("error");
+      setBackendMessage("Backend URL is not configured.");
+      return;
+    }
+
+    setBackendStatus("checking");
+    setBackendMessage("");
+
+    try {
+      const response = await fetch(`${backendUrl}/health`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend returned HTTP ${response.status}`);
+      }
+
+      setBackendStatus("success");
+      setBackendMessage("Hey Fahad, backend is reaching from frontend!");
+    } catch (error) {
+      setBackendStatus("error");
+      setBackendMessage(
+        error instanceof Error ? error.message : "Backend connection failed.",
+      );
+    }
   };
 
   return (
@@ -56,6 +92,28 @@ export default function LoginPage() {
             <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-500 font-normal">
               {t("auth.login.subtitle")}
             </p>
+            <button
+              type="button"
+              onClick={checkBackendConnection}
+              disabled={backendStatus === "checking"}
+              className="mt-4 text-xs font-medium text-slate-600 underline underline-offset-4 transition hover:text-slate-900 disabled:opacity-60"
+            >
+              {backendStatus === "checking"
+                ? "Checking backend..."
+                : "Test backend connection"}
+            </button>
+            {backendMessage && (
+              <p
+                role="status"
+                className={`mt-2 text-xs ${
+                  backendStatus === "success"
+                    ? "text-emerald-600"
+                    : "text-red-600"
+                }`}
+              >
+                {backendMessage}
+              </p>
+            )}
           </div>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
