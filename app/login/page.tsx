@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,6 +8,8 @@ import { motion } from "motion/react";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { authService } from "@/services/auth.service";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,14 +24,43 @@ export default function LoginPage() {
     "idle" | "checking" | "success" | "error"
   >("idle");
   const [backendMessage, setBackendMessage] = useState("");
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem("farm_dost_token");
+      if (token) {
+        router.replace("/dashboard");
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    setIsCheckingAuth(false);
+  }, [router]);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
-    setTimeout(() => {
+
+    try {
+      const result = await authService.login(identifier, password);
+      localStorage.setItem("farm_dost_token", result.accessToken);
+      localStorage.setItem("farm_dost_user", JSON.stringify(result.user));
       setIsLoading(false);
       setLoginSuccess(true);
-    }, 900);
+      toast.success(isUrdu ? "کامیابی سے سائن ان ہو گیا!" : "Signed in successfully!");
+      router.push("/dashboard");
+    } catch (error) {
+      setIsLoading(false);
+      const errorMsg =
+        error instanceof Error ? error.message : "Invalid email or password.";
+      toast.error(errorMsg, {
+        description: isUrdu
+          ? "براہ کرم اپنا ای میل اور پاس ورڈ دوبارہ چیک کریں۔"
+          : "Please verify your credentials and try again.",
+      });
+    }
   };
 
   const checkBackendConnection = async () => {
@@ -37,7 +68,9 @@ export default function LoginPage() {
 
     if (!backendUrl) {
       setBackendStatus("error");
-      setBackendMessage("Backend URL is not configured.");
+      const msg = t("auth.login.backendNotConfigured");
+      setBackendMessage(msg);
+      toast.error(msg);
       return;
     }
 
@@ -55,14 +88,27 @@ export default function LoginPage() {
       }
 
       setBackendStatus("success");
-      setBackendMessage("Hey Fahad, backend is reaching from frontend!");
+      const msg = t("auth.login.backendSuccess");
+      setBackendMessage(msg);
+      toast.success(msg);
     } catch (error) {
       setBackendStatus("error");
-      setBackendMessage(
-        error instanceof Error ? error.message : "Backend connection failed.",
-      );
+      const msg = error instanceof Error ? error.message : t("auth.login.backendFailed");
+      setBackendMessage(msg);
+      toast.error(msg);
     }
   };
+
+  if (isCheckingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
+        <div className="flex items-center gap-2">
+          <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+          <span>{t("dashboard.loading", "Checking session...")}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <motion.main
@@ -99,8 +145,8 @@ export default function LoginPage() {
               className="mt-4 text-xs font-medium text-slate-600 underline underline-offset-4 transition hover:text-slate-900 disabled:opacity-60"
             >
               {backendStatus === "checking"
-                ? "Checking backend..."
-                : "Test backend connection"}
+                ? t("auth.login.backendChecking")
+                : t("auth.login.backendCheck")}
             </button>
             {backendMessage && (
               <p
@@ -121,7 +167,7 @@ export default function LoginPage() {
               <div className="py-6 text-center">
                 <CheckCircle2 className="mx-auto h-10 w-10 text-slate-900" />
                 <h2 className="mt-4 text-xl font-medium text-slate-900">
-                  {isUrdu ? "کامیابی سے لاگ ان ہو گیا!" : "Signed in successfully"}
+                  {t("auth.login.signedIn")}
                 </h2>
                 <p className="mt-1.5 text-xs text-slate-500 font-normal">
                   {isUrdu ? "آپ کا ڈیش بورڈ تیار ہے۔" : "Your farm dashboard is ready."}

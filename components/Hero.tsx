@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, type Variants } from "motion/react";
 import { useTranslation } from "@/lib/i18n";
@@ -9,6 +9,16 @@ import { AndroidPhoneMockup } from "./AndroidPhoneMockup";
 
 export function Hero() {
   const { t } = useTranslation();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem("farm_dost_token");
+      setIsLoggedIn(Boolean(token));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -85,10 +95,10 @@ export function Hero() {
             >
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Link
-                  href="/login"
+                  href={isLoggedIn ? "/dashboard" : "/login"}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-slate-900 text-white font-medium text-xs sm:text-sm hover:bg-slate-800 transition-colors group cursor-pointer shadow-xs"
                 >
-                  <span>{t("hero.ctaPrimary")}</span>
+                  <span>{isLoggedIn ? t("dashboard.navDashboard", "Go to Dashboard") : t("hero.ctaPrimary")}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 rtl:rotate-180 transition-transform" />
                 </Link>
               </motion.div>

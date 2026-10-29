@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "sonner";
 import { I18nProvider } from "@/lib/i18n";
+import { QueryProvider } from "@/components/QueryProvider";
+import { GlobalLoaderProvider } from "@/components/GlobalLoader";
 
 const dmSans = DM_Sans({
   variable: "--font-portal",
@@ -49,7 +52,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-[#f8fafc] text-slate-800 font-sans selection:bg-slate-200 selection:text-slate-900">
-        <I18nProvider>{children}</I18nProvider>
+        <Toaster position="top-right" richColors closeButton />
+        <QueryProvider>
+          <I18nProvider>
+            <GlobalLoaderProvider>{children}</GlobalLoaderProvider>
+          </I18nProvider>
+        </QueryProvider>
       </body>
     </html>
   );
