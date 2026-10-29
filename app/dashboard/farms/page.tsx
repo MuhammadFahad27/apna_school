@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -11,7 +12,6 @@ import {
   MapPin,
   User,
   Phone,
-  ArrowRight,
   Search,
   ChevronDown,
   ChevronLeft,
@@ -19,9 +19,7 @@ import {
   Check,
   Copy,
   KeyRound,
-  Users,
-  Calendar,
-  AlertTriangle,
+  Eye,
 } from "lucide-react";
 import { toast } from "sonner";
 import { farmsService, type CreateOwnerResponse } from "@/services/farms.service";
@@ -29,8 +27,45 @@ import { useTranslation } from "@/lib/i18n";
 import type { AccountStatus } from "@/lib/api";
 
 export default function FarmsPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { t, isUrdu } = useTranslation();
+
+  // Strict synchronous role check
+  const [isAuthorized, setIsAuthorized] = useState<boolean | null>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem("farm_dost_user");
+        if (stored) {
+          const u = JSON.parse(stored);
+          return u.role === "admin";
+        }
+      } catch {}
+    }
+    return null;
+  });
+
+  // Role guard: Only admin can access this page
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("farm_dost_user");
+      if (stored) {
+        const u = JSON.parse(stored);
+        if (u.role !== "admin") {
+          setIsAuthorized(false);
+          router.replace("/dashboard");
+          return;
+        }
+        setIsAuthorized(true);
+      } else {
+        setIsAuthorized(false);
+        router.replace("/dashboard");
+      }
+    } catch {
+      setIsAuthorized(false);
+      router.replace("/dashboard");
+    }
+  }, [router]);
 
   // Filter & Search states
   const [modalOpen, setModalOpen] = useState(false);
@@ -59,7 +94,7 @@ export default function FarmsPage() {
   const statusOptions = [
     { value: "all", label: t("dashboard.allStatuses", "All Statuses"), color: "bg-slate-400" },
     { value: "active", label: t("dashboard.statusActive", "Active"), color: "bg-emerald-500" },
-    { value: "inactive", label: t("dashboard.statusInactive", "Inactive"), color: "bg-rose-500" },
+    { value: "inactive", label: t("dashboard.statusInactive", "Inactive"), color: "bg-red-800" },
   ];
 
   const selectedStatus =
@@ -110,6 +145,7 @@ export default function FarmsPage() {
         search: debouncedSearch,
         status: statusFilter,
       }),
+    enabled: isAuthorized === true,
   });
 
   const createFarm = useMutation({
@@ -162,13 +198,17 @@ export default function FarmsPage() {
       case "inactive":
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 border border-rose-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-950/10 px-2.5 py-0.5 text-[11px] font-semibold text-red-900 border border-red-800/30">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-800" />
             {t("dashboard.statusInactive", "Inactive")}
           </span>
         );
     }
   };
+
+  if (!isAuthorized) {
+    return null;
+  }
 
   return (
     <div className="space-y-6">
@@ -257,18 +297,18 @@ export default function FarmsPage() {
 
         {/* Table with Crisp Borders and Darker Header */}
         <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-white">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-200/85 border-b border-slate-300 text-[11px] font-bold uppercase tracking-wider text-slate-800">
                 <tr>
                   <th className="py-3 px-4 border-r border-slate-300/70 whitespace-nowrap">{t("dashboard.colOwnerName", "Owner Name")}</th>
-                  <th className="py-3 px-4 border-r border-slate-300/70 whitespace-nowrap">{t("dashboard.colPhone", "Phone (Login ID)")}</th>
+                  <th className="py-3 px-4 border-r border-slate-300/70 whitespace-nowrap">{t("dashboard.colPhone", "Phone")}</th>
                   <th className="py-3 px-4 border-r border-slate-300/70 whitespace-nowrap">{t("dashboard.colFarmName", "Dairy Farm")}</th>
                   <th className="py-3 px-4 border-r border-slate-300/70 whitespace-nowrap">{t("dashboard.colCity", "Location")}</th>
                   <th className="py-3 px-4 border-r border-slate-300/70 whitespace-nowrap">{t("dashboard.colStatus", "Status")}</th>
                   <th className="py-3 px-4 border-r border-slate-300/70 whitespace-nowrap">{t("dashboard.colCreationDate", "Creation Date")}</th>
                   <th className="py-3 px-4 border-r border-slate-300/70 text-center whitespace-nowrap">{t("dashboard.colStaffCount", "Staff Count")}</th>
-                  <th className="py-3 px-4 text-right rtl:text-left whitespace-nowrap">{t("dashboard.colAction", "Action")}</th>
+                  <th className="py-3 px-4 text-center whitespace-nowrap w-16">{t("dashboard.colAction", "Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 bg-white">
@@ -322,74 +362,55 @@ export default function FarmsPage() {
                         </div>
                       </td>
 
-                      {/* 2. Phone / Login ID */}
+                      {/* 2. Phone */}
                       <td className="py-3.5 px-4 border-r border-slate-100 whitespace-nowrap font-mono text-slate-700">
-                        <div className="flex items-center gap-1.5">
-                          <Phone size={12} className="text-emerald-600 shrink-0" />
-                          <span>{farm.owner?.phone || (isUrdu ? "کوئی فون نہیں" : "—")}</span>
-                        </div>
+                        <span>{farm.owner?.phone || (isUrdu ? "کوئی فون نہیں" : "—")}</span>
                       </td>
 
                       {/* 3. Farm Name */}
                       <td className="py-3.5 px-4 font-medium text-slate-900 border-r border-slate-100 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
-                          <Building2 size={13} className="text-slate-400 shrink-0" />
-                          <span>{farm.name}</span>
-                        </div>
+                        <span>{farm.name}</span>
                       </td>
 
-                      {/* 4. City / Location */}
+                      {/* 4. Location */}
                       <td className="py-3.5 px-4 border-r border-slate-100 whitespace-nowrap text-slate-600">
-                        <div className="flex items-center gap-1">
-                          <MapPin size={12} className="text-slate-400 shrink-0" />
-                          <span>{farm.location || (isUrdu ? "مقام درج نہیں" : "Not specified")}</span>
-                        </div>
+                        <span>{farm.location || (isUrdu ? "مقام درج نہیں" : "Not specified")}</span>
                       </td>
 
                       {/* 5. Status */}
                       <td className="py-3.5 px-4 border-r border-slate-100 whitespace-nowrap">
-                        <div>
-                          {getStatusBadge(farm.status)}
-                          {farm.status === "inactive" && farm.suspensionReason && (
-                            <p className="text-[10px] text-amber-700 line-clamp-1 mt-1 max-w-[140px]" title={farm.suspensionReason}>
-                              {farm.suspensionReason}
-                            </p>
-                          )}
-                        </div>
+                        {getStatusBadge(farm.status)}
                       </td>
 
                       {/* 6. Creation Date */}
                       <td className="py-3.5 px-4 border-r border-slate-100 whitespace-nowrap text-slate-600">
-                        <div className="flex items-center gap-1.5">
-                          <Calendar size={12} className="text-slate-400 shrink-0" />
-                          <span>
-                            {farm.createdAt
-                              ? new Date(farm.createdAt).toLocaleDateString(isUrdu ? "ur-PK" : "en-US", {
-                                  month: "short",
-                                  day: "numeric",
-                                  year: "numeric",
-                                })
-                              : "—"}
-                          </span>
-                        </div>
+                        <span>
+                          {farm.createdAt
+                            ? new Date(farm.createdAt).toLocaleDateString(isUrdu ? "ur-PK" : "en-US", {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              })
+                            : "—"}
+                        </span>
                       </td>
 
                       {/* 7. Staff Count */}
                       <td className="py-3.5 px-4 border-r border-slate-100 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                          <Users size={12} className="text-slate-500" />
+                        <span className="inline-flex items-center justify-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
                           {farm.employeeCount ?? 0}
                         </span>
                       </td>
 
-                      {/* 8. Action */}
-                      <td className="py-3.5 px-4 text-right rtl:text-left whitespace-nowrap">
+                      {/* 8. Action - Eye Icon Only */}
+                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <Link
                           href={`/dashboard/farms/${farm.id}`}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-900 hover:text-slate-950 transition-all shadow-2xs"
+                          title={t("dashboard.btnManage", "Manage")}
+                          aria-label={t("dashboard.btnManage", "Manage")}
+                          className="inline-flex items-center justify-center h-7.5 w-7.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-slate-900 hover:text-slate-950 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
                         >
-                          <span>{t("dashboard.btnManage", "Manage")}</span>
-                          <ArrowRight size={13} className="rtl:rotate-180" />
+                          <Eye size={14} />
                         </Link>
                       </td>
                     </tr>

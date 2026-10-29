@@ -98,9 +98,10 @@ export const farmsService = {
       },
     ),
 
-  resetPassword: (id: string) =>
+  resetPassword: (id: string, password?: string) =>
     apiRequest<ResetPasswordResponse>(`/farms/${id}/reset-password`, {
       method: "POST",
+      body: password ? JSON.stringify({ password }) : undefined,
     }),
 
   archive: (id: string, farmNameConfirmation: string) =>

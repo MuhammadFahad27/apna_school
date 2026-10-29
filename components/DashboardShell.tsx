@@ -17,7 +17,7 @@ import type { AuthUser } from "@/lib/api";
 
 export function DashboardShell({
   children,
-  role = "admin",
+  role,
   user,
 }: {
   children: React.ReactNode;
@@ -27,12 +27,30 @@ export function DashboardShell({
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(user ?? null);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
+    if (user) return user;
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem("farm_dost_user");
+        return stored ? JSON.parse(stored) : null;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
   const { t, isUrdu } = useTranslation();
+
+  const userRole = currentUser?.role || role;
+  const isAdminRoute = pathname.startsWith("/dashboard/farms");
+  const isUnauthorized = isAdminRoute && currentUser?.role !== "admin";
 
   useEffect(() => {
     if (user) {
       setCurrentUser(user);
+      if (isAdminRoute && user.role !== "admin") {
+        router.replace("/dashboard");
+      }
       return;
     }
     try {
@@ -43,12 +61,20 @@ export function DashboardShell({
       }
       const stored = localStorage.getItem("farm_dost_user");
       if (stored) {
-        setCurrentUser(JSON.parse(stored));
+        const parsed: AuthUser = JSON.parse(stored);
+        setCurrentUser(parsed);
+        if (isAdminRoute && parsed.role !== "admin") {
+          router.replace("/dashboard");
+        }
+      } else if (isAdminRoute) {
+        router.replace("/dashboard");
       }
     } catch {
-      // ignore
+      if (isAdminRoute) {
+        router.replace("/dashboard");
+      }
     }
-  }, [user, router]);
+  }, [user, router, isAdminRoute]);
 
   const links =
     (currentUser?.role || role) === "admin"
@@ -209,7 +235,18 @@ export function DashboardShell({
 
         {/* Content Body */}
         <main className="flex-1 p-5 sm:p-7 lg:p-10">
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <div className="mx-auto max-w-7xl">
+            {isUnauthorized ? (
+              <div className="flex h-64 items-center justify-center">
+                <div className="flex items-center gap-2 text-slate-500 text-xs">
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+                  <span>Redirecting to workspace...</span>
+                </div>
+              </div>
+            ) : (
+              children
+            )}
+          </div>
         </main>
       </div>
     </div>
