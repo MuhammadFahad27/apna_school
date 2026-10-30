@@ -127,7 +127,7 @@ export default function NotFound() {
 
       {/* Footer */}
       <footer className="w-full border-t border-slate-200/80 py-4 text-center text-xs text-slate-400">
-        <p>© {new Date().getFullYear()} Farm Dost. All rights reserved.</p>
+        <p>© 2026 Farm Dost. All rights reserved.</p>
       </footer>
     </div>
   );

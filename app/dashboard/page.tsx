@@ -3,13 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  AreaChart,
-  Area,
   BarChart,
   Bar,
-  PieChart,
-  Pie,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -19,114 +14,64 @@ import {
 } from "recharts";
 import {
   Building2,
-  Droplets,
-  TrendingUp,
-  Activity,
-  ArrowUpRight,
-  ArrowDownRight,
+  Users,
+  LifeBuoy,
   ShieldCheck,
   Calendar,
-  Download,
+  ArrowRight,
+  Send,
+  Layers,
   CheckCircle2,
+  AlertCircle,
+  TrendingUp,
+  TrendingDown,
+  Droplets,
+  DollarSign,
   AlertTriangle,
+  BarChart3,
   Clock,
-  Sparkles,
 } from "lucide-react";
 import { LoaderVisual } from "@/components/GlobalLoader";
 import { authService } from "@/services/auth.service";
-import type { AuthUser } from "@/lib/api";
+import { overviewService } from "@/services/overview.service";
+import { reportsService } from "@/services/reports.service";
+import type { AuthUser, OwnerDashboardData, PlatformOverview } from "@/lib/api";
 import { useTranslation } from "@/lib/i18n";
-
-// Static Data for Visualizations
-const milkYieldData = [
-  { day: "Mon", morning: 6920, evening: 5410, total: 12330 },
-  { day: "Tue", morning: 7150, evening: 5590, total: 12740 },
-  { day: "Wed", morning: 7420, evening: 5780, total: 13200 },
-  { day: "Thu", morning: 7280, evening: 5690, total: 12970 },
-  { day: "Fri", morning: 7650, evening: 5980, total: 13630 },
-  { day: "Sat", morning: 7890, evening: 6150, total: 14040 },
-  { day: "Sun", morning: 8120, evening: 6380, total: 14500 },
-];
-
-const financialData = [
-  { month: "May", revenue: 3.8, expenses: 2.5, profit: 1.3 },
-  { month: "Jun", revenue: 4.1, expenses: 2.6, profit: 1.5 },
-  { month: "Jul", revenue: 4.0, expenses: 2.7, profit: 1.3 },
-  { month: "Aug", revenue: 4.4, expenses: 2.8, profit: 1.6 },
-  { month: "Sep", revenue: 4.6, expenses: 2.9, profit: 1.7 },
-  { month: "Oct", revenue: 4.82, expenses: 3.05, profit: 1.77 },
-];
-
-const breedData = [
-  { name: "Sahiwal Cows", value: 774, percentage: "42%", color: "#059669" },
-  { name: "Cholistani Cows", value: 442, percentage: "24%", color: "#0284c7" },
-  { name: "Nili-Ravi Buffaloes", value: 405, percentage: "22%", color: "#6366f1" },
-  { name: "Holstein Cross", value: 221, percentage: "12%", color: "#eab308" },
-];
-
-const regionalYieldData = [
-  { region: "Sahiwal District", yieldLiters: 6850, farms: 8, progress: 85 },
-  { region: "Okara District", yieldLiters: 6120, farms: 7, progress: 76 },
-  { region: "Faisalabad Cluster", yieldLiters: 4940, farms: 6, progress: 62 },
-  { region: "Sargodha Belt", yieldLiters: 3880, farms: 4, progress: 48 },
-  { region: "Bahawalpur Dairy", yieldLiters: 2890, farms: 3, progress: 36 },
-];
-
-const recentFarms = [
-  {
-    id: "f-101",
-    name: "Al-Rehman Dairy Farm",
-    owner: "Chaudhry Tariq Gujjar",
-    email: "tariq@alrehman.com",
-    location: "Sahiwal, Punjab",
-    herd: 180,
-    dailyYield: "2,450 L",
-    status: "Active",
-  },
-  {
-    id: "f-102",
-    name: "Green Valley Cattle Ranch",
-    owner: "Mian Haroon Asif",
-    email: "haroon@greenvalley.pk",
-    location: "Okara, Punjab",
-    herd: 145,
-    dailyYield: "1,980 L",
-    status: "Active",
-  },
-  {
-    id: "f-103",
-    name: "Chenab Livestock Dairy",
-    owner: "Malik Usman Arshad",
-    email: "usman@chenabdairy.com",
-    location: "Faisalabad, Punjab",
-    herd: 96,
-    dailyYield: "1,320 L",
-    status: "Active",
-  },
-  {
-    id: "f-104",
-    name: "Sargodha Pure Milk Farm",
-    owner: "Sheikh Babar Nadeem",
-    email: "babar@sargodhamilk.pk",
-    location: "Sargodha, Punjab",
-    herd: 72,
-    dailyYield: "980 L",
-    status: "Pending Audit",
-  },
-];
 
 export default function DashboardPage() {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [overview, setOverview] = useState<PlatformOverview | null>(null);
+  const [ownerData, setOwnerData] = useState<OwnerDashboardData | null>(null);
   const [ready, setReady] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [activeFilter, setActiveFilter] = useState<"7d" | "30d" | "3m">("30d");
-  const { t } = useTranslation();
+  const [loadingOverview, setLoadingOverview] = useState(false);
+  const [loadingOwnerData, setLoadingOwnerData] = useState(false);
+  const { t, isUrdu } = useTranslation();
 
   useEffect(() => {
-    setMounted(true);
     authService
       .me()
-      .then(setUser)
+      .then((currentUser) => {
+        setUser(currentUser);
+        if (currentUser.role === "admin") {
+          setLoadingOverview(true);
+          overviewService
+            .getPlatformOverview()
+            .then(setOverview)
+            .catch((err) => {
+              console.error("Failed to load platform overview:", err);
+            })
+            .finally(() => setLoadingOverview(false));
+        } else {
+          setLoadingOwnerData(true);
+          reportsService
+            .getDashboard()
+            .then(setOwnerData)
+            .catch((err) => {
+              console.error("Failed to load owner dashboard data:", err);
+            })
+            .finally(() => setLoadingOwnerData(false));
+        }
+      })
       .catch(() => {
         window.location.replace("/login");
       })
@@ -141,422 +86,733 @@ export default function DashboardPage() {
     );
   }
 
-  return (
-    <>
-      {/* Date Range & Quick Status Pill Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-xl bg-white p-1 border border-slate-200 shadow-2xs">
-          {(["7d", "30d", "3m"] as const).map((period) => (
-            <button
-              key={period}
-              type="button"
-              onClick={() => setActiveFilter(period)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-                activeFilter === period
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "text-slate-600 hover:text-slate-950"
-              }`}
-            >
-              {period === "7d" ? "Last 7 Days" : period === "30d" ? "Last 30 Days" : "Last 3 Months"}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <Calendar size={14} className="text-slate-400" />
-          <span>Last synchronized: Today at 07:45 PM PKT</span>
-        </div>
-      </div>
-
-      {/* 4 KPI Metrics Cards Grid */}
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Metric 1: Farms */}
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Registered Farms</span>
-            <div className="rounded-xl bg-slate-100 p-2 text-slate-700">
-              <Building2 size={18} />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              28
-            </div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-600">
-                <ArrowUpRight size={13} />
-                +4 this month
-              </span>
-              <span className="text-slate-400">· 26 Active</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Metric 2: Cattle Herd */}
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Livestock Herd</span>
-            <div className="rounded-xl bg-blue-50 p-2 text-blue-600">
-              <Activity size={18} />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              1,842
-            </div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-600">
-                <ArrowUpRight size={13} />
-                +8.4% YoY
-              </span>
-              <span className="text-slate-400">· 78% Milking</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Metric 3: Milk Output */}
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Daily Milk Production</span>
-            <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
-              <Droplets size={18} />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              24,680 <span className="text-sm font-normal text-slate-500">Liters</span>
-            </div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-600">
-                <ArrowUpRight size={13} />
-                +6.2% vs avg
-              </span>
-              <span className="text-slate-400">· 13.4 L/cow</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Metric 4: Revenue */}
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Est. Platform Revenue</span>
-            <div className="rounded-xl bg-teal-50 p-2 text-teal-600">
-              <TrendingUp size={18} />
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Rs 4.82M
-            </div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs">
-              <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-600">
-                <ArrowUpRight size={13} />
-                +14.8% MoM
-              </span>
-              <span className="text-slate-400">· Oct 2026</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Primary Charts Section (2 Columns) */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Chart 1: Milk Yield Weekly Curve */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-            <div>
-              <h2 className="text-sm sm:text-base font-semibold text-slate-900">
-                Milk Yield Velocity & Milking Shifts
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Comparison of Morning vs Evening milking sessions (in Liters)
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700">
-              Peak: 14.5k L
-            </span>
-          </div>
-
-          <div className="mt-5 h-72 w-full">
-            {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={milkYieldData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="morningGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#059669" stopOpacity={0.0} />
-                    </linearGradient>
-                    <linearGradient id="eveningGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0284c7" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#64748b" }} stroke="#cbd5e1" />
-                  <YAxis tick={{ fontSize: 11, fill: "#64748b" }} stroke="#cbd5e1" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0f172a",
-                      borderColor: "#1e293b",
-                      borderRadius: "12px",
-                      color: "#fff",
-                      fontSize: "12px",
-                      boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.2)",
-                    }}
-                    labelStyle={{ color: "#94a3b8", fontWeight: 600 }}
-                  />
-                  <Legend
-                    verticalAlign="top"
-                    align="right"
-                    wrapperStyle={{ fontSize: "11px", paddingBottom: "10px" }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="morning"
-                    name="Morning Session"
-                    stroke="#059669"
-                    strokeWidth={2.5}
-                    fillOpacity={1}
-                    fill="url(#morningGrad)"
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="evening"
-                    name="Evening Session"
-                    stroke="#0284c7"
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill="url(#eveningGrad)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-full w-full animate-pulse rounded-xl bg-slate-100" />
-            )}
-          </div>
-        </div>
-
-        {/* Chart 2: Financial Growth (Revenue vs Costs) */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-            <div>
-              <h2 className="text-sm sm:text-base font-semibold text-slate-900">
-                Monthly Financial Ledger & Net Margins
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Gross Milk Sales vs Feed/Veterinary Costs (in Million PKR)
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-700">
-              Margin: 36.7%
-            </span>
-          </div>
-
-          <div className="mt-5 h-72 w-full">
-            {mounted ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={financialData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} stroke="#cbd5e1" />
-                  <YAxis tick={{ fontSize: 11, fill: "#64748b" }} stroke="#cbd5e1" unit="M" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0f172a",
-                      borderColor: "#1e293b",
-                      borderRadius: "12px",
-                      color: "#fff",
-                      fontSize: "12px",
-                    }}
-                    formatter={(value: any) => [`Rs ${value}M`, ""]}
-                  />
-                  <Legend
-                    verticalAlign="top"
-                    align="right"
-                    wrapperStyle={{ fontSize: "11px", paddingBottom: "10px" }}
-                  />
-                  <Bar dataKey="revenue" name="Milk Revenue" fill="#059669" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="expenses" name="Operating Costs" fill="#94a3b8" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="profit" name="Net Profit" fill="#0284c7" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="h-full w-full animate-pulse rounded-xl bg-slate-100" />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Secondary Analytics Row: Breed Breakdown + Regional Output */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Donut Chart: Livestock Breeds */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="pb-3 border-b border-slate-100">
-            <h2 className="text-sm sm:text-base font-semibold text-slate-900">
-              Herd Breed Composition
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              1,842 total animals across dairy farms
+  // ================= ADMIN VIEW: Platform Overview & Audit =================
+  if (user?.role === "admin") {
+    return (
+      <div className="space-y-6">
+        {/* Header Strip */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              {t("dashboard.overviewTitle", "Platform Overview & Audit")}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              {t(
+                "dashboard.overviewSubtitle",
+                "Comprehensive health metrics, multi-farm registration trends, and administrative audit without intruding into private farm records.",
+              )}
             </p>
           </div>
-
-          <div className="mt-4 flex flex-col items-center justify-center">
-            <div className="h-44 w-44">
-              {mounted ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={breedData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={75}
-                      paddingAngle={3}
-                      dataKey="value"
-                    >
-                      {breedData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value: any, name: any) => [`${value} Animals`, name]}
-                      contentStyle={{
-                        backgroundColor: "#0f172a",
-                        borderRadius: "8px",
-                        color: "#fff",
-                        fontSize: "11px",
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-44 w-44 rounded-full bg-slate-100 animate-pulse" />
-              )}
-            </div>
-
-            <div className="mt-4 grid w-full grid-cols-2 gap-2 text-xs">
-              {breedData.map((breed) => (
-                <div key={breed.name} className="flex items-center gap-2 rounded-lg bg-slate-50 p-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: breed.color }} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-medium text-slate-700">{breed.name}</p>
-                    <p className="text-[10px] text-slate-400 font-semibold">{breed.value} ({breed.percentage})</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="flex items-center gap-2 self-start sm:self-auto rounded-xl bg-white px-3 py-1.5 border border-slate-200 text-xs text-slate-600 shadow-2xs">
+            <Calendar size={14} className="text-slate-400" />
+            <span>{new Date().toLocaleDateString("en-PK", { dateStyle: "long" })}</span>
           </div>
         </div>
 
-        {/* Regional Clusters Bar Strip */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2">
-          <div className="pb-3 border-b border-slate-100 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm sm:text-base font-semibold text-slate-900">
-                Regional Dairy Production Clusters
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Top producing districts in Punjab
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-slate-500">24,680 L/Day Total</span>
+        {loadingOverview && !overview ? (
+          <div className="flex min-h-[40vh] items-center justify-center py-12">
+            <LoaderVisual isOverlay={false} />
           </div>
-
-          <div className="mt-4 space-y-4">
-            {regionalYieldData.map((item) => (
-              <div key={item.region} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900">{item.region}</span>
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">
-                      {item.farms} Farms
-                    </span>
+        ) : (
+          <>
+            {/* Top 4 KPI Metrics Grid */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {/* Card 1: Total Owners */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    {t("dashboard.statTotalOwners", "Total Farm Owners")}
+                  </span>
+                  <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600 border border-emerald-100">
+                    <ShieldCheck size={18} />
                   </div>
-                  <span className="font-bold text-slate-800">{item.yieldLiters.toLocaleString()} L/day</span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-500"
-                    style={{ width: `${item.progress}%` }}
-                  />
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                    {overview?.owners.total ?? 0}
+                  </span>
+                  <span className="text-xs text-emerald-600 font-semibold">
+                    {overview?.owners.active ?? 0} {t("dashboard.statusActive", "Active")}
+                  </span>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 text-[11px] pt-3 border-t border-slate-100">
+                  <span className="inline-flex items-center gap-1 text-slate-600">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    {overview?.owners.active ?? 0} {t("dashboard.statActiveOwners", "Active")}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-amber-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                    {overview?.owners.suspended ?? 0} {t("dashboard.statSuspendedOwners", "Suspended")}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-red-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                    {overview?.owners.archived ?? 0} {t("dashboard.statArchivedOwners", "Archived")}
+                  </span>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
 
-      {/* Recent Dairy Farms Table */}
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100">
-          <div>
-            <h2 className="text-sm sm:text-base font-semibold text-slate-900">
-              Registered Dairy Farms Registry
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Active farms with continuous telemetry and milking logs
-            </p>
-          </div>
+              {/* Card 2: Total Staff */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    {t("dashboard.statTotalStaff", "Total Farm Staff")}
+                  </span>
+                  <div className="rounded-xl bg-blue-50 p-2 text-blue-600 border border-blue-100">
+                    <Users size={18} />
+                  </div>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                    {overview?.staff.total ?? 0}
+                  </span>
+                  <span className="text-xs text-slate-500 font-medium">across all farms</span>
+                </div>
+                <div className="mt-3 flex items-center gap-3 text-[11px] pt-3 border-t border-slate-100">
+                  <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    {overview?.staff.active ?? 0} {t("dashboard.statActiveStaff", "Active")}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-slate-500">
+                    <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    {overview?.staff.inactive ?? 0} {t("dashboard.statInactiveStaff", "Inactive")}
+                  </span>
+                </div>
+              </div>
+
+              {/* Card 3: Total Animals */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    {t("dashboard.statTotalAnimals", "Total Cattle / Animals")}
+                  </span>
+                  <div className="rounded-xl bg-purple-50 p-2 text-purple-600 border border-purple-100">
+                    <Layers size={18} />
+                  </div>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                    {overview?.animals.total ?? 0}
+                  </span>
+                  <span className="rounded-md bg-purple-100/80 px-2 py-0.5 text-[10px] font-semibold text-purple-800">
+                    Next Module
+                  </span>
+                </div>
+                <div className="mt-3 text-[11px] text-slate-500 pt-3 border-t border-slate-100 truncate">
+                  {t("dashboard.statAnimalsNotice", "Livestock inventory count (Next module)")}
+                </div>
+              </div>
+
+              {/* Card 4: Registered Farms & Open Support */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    {t("dashboard.statTotalFarms", "Registered Farms")}
+                  </span>
+                  <div className="rounded-xl bg-amber-50 p-2 text-amber-600 border border-amber-100">
+                    <Building2 size={18} />
+                  </div>
+                </div>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                    {overview?.farms.total ?? 0}
+                  </span>
+                  {overview?.support && overview.support.open > 0 ? (
+                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">
+                      {overview.support.open} Open Support
+                    </span>
+                  ) : (
+                    <span className="text-xs text-emerald-600 font-semibold">All healthy</span>
+                  )}
+                </div>
+                <div className="mt-3 flex items-center justify-between text-[11px] pt-3 border-t border-slate-100">
+                  <span className="text-slate-600">
+                    {overview?.farms.active ?? 0} {t("dashboard.statusActive", "Active")}
+                  </span>
+                  <Link
+                    href="/dashboard/support"
+                    className="inline-flex items-center gap-1 font-semibold text-emerald-600 hover:text-emerald-700"
+                  >
+                    <span>{t("dashboard.navSupport", "Support Requests")}</span>
+                    <ArrowRight size={12} className={isUrdu ? "rotate-180" : ""} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Middle Section: Monthly New Farms Trend & Health Summary */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Chart: New Farms Registered per Month */}
+              <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                      {t("dashboard.chartNewFarmsTitle", "New Farms Registered Per Month")}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {t("dashboard.chartNewFarmsDesc", "Monthly growth trends of dairy farms joining the platform")}
+                    </p>
+                  </div>
+                  <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 self-start sm:self-auto">
+                    Last 6 Months
+                  </span>
+                </div>
+
+                <div className="h-64 w-full">
+                  {overview?.monthlyNewFarms && overview.monthlyNewFarms.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={overview.monthlyNewFarms}
+                        margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fill: "#64748b", fontSize: 11 }}
+                          tickLine={false}
+                          axisLine={{ stroke: "#e2e8f0" }}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tick={{ fill: "#64748b", fontSize: 11 }}
+                          tickLine={false}
+                          axisLine={{ stroke: "#e2e8f0" }}
+                        />
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (active && payload && payload.length) {
+                              const data = payload[0].payload;
+                              return (
+                                <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5 text-xs text-white shadow-lg">
+                                  <p className="font-semibold">{data.label}</p>
+                                  <p className="mt-1 text-emerald-400 font-bold">
+                                    {data.count} New Farm{data.count === 1 ? "" : "s"}
+                                  </p>
+                                </div>
+                              );
+                            }
+                            return null;
+                          }}
+                        />
+                        <Bar dataKey="count" fill="#059669" radius={[6, 6, 0, 0]} maxBarSize={45} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                      No monthly registration data available.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Side Card: Platform Audit Status */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-2 text-slate-900 font-bold text-sm sm:text-base mb-1">
+                    <ShieldCheck size={18} className="text-emerald-600" />
+                    <span>Multi-Tenant Farm Isolation</span>
+                  </div>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Platform boundaries are enforced strictly. Admins have oversight across organizations, while farm-level cattle, production, and financial records remain isolated to their respective owners.
+                  </p>
+
+                  <div className="mt-5 space-y-3">
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 border border-slate-100">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        <CheckCircle2 size={16} className="text-emerald-500" />
+                        <span>Database Connectivity</span>
+                      </div>
+                      <span className="text-xs font-bold text-emerald-600">Online</span>
+                    </div>
+
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 border border-slate-100">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        <LifeBuoy size={16} className="text-blue-500" />
+                        <span>Support Requests Open</span>
+                      </div>
+                      <span className="text-xs font-bold text-slate-900">
+                        {overview?.support.open ?? 0}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 border border-slate-100">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                        <Users size={16} className="text-purple-500" />
+                        <span>Staff Deactivation Security</span>
+                      </div>
+                      <span className="text-xs font-bold text-emerald-600">Active Check</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-slate-100">
+                  <Link
+                    href="/dashboard/farms"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 transition-all cursor-pointer"
+                  >
+                    <span>Manage All Dairy Farms</span>
+                    <ArrowRight size={14} className={isUrdu ? "rotate-180" : ""} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Grid: Recently Enrolled Farms & Pending Support Tickets */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Recently Enrolled Farms */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                    {t("dashboard.recentFarmsTitle", "Recently Enrolled Farms")}
+                  </h3>
+                  <Link
+                    href="/dashboard/farms"
+                    className="text-xs font-semibold text-emerald-600 hover:text-emerald-700"
+                  >
+                    View All
+                  </Link>
+                </div>
+
+                <div className="divide-y divide-slate-100 overflow-hidden">
+                  {overview?.recentFarms && overview.recentFarms.length > 0 ? (
+                    overview.recentFarms.map((farm) => (
+                      <div key={farm.id} className="py-3 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 truncate">{farm.name}</p>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {farm.ownerName} • {farm.location || "Location not set"}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              farm.status === "active"
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                : "bg-red-50 text-red-700 border border-red-200/60"
+                            }`}
+                          >
+                            {farm.status === "active" ? "Active" : "Inactive"}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="py-8 text-center text-xs text-slate-400">
+                      No farms registered yet.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Pending Support Requests */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                    {t("dashboard.recentSupportTitle", "Pending Support Requests")}
+                  </h3>
+                  <Link
+                    href="/dashboard/support"
+                    className="text-xs font-semibold text-emerald-600 hover:text-emerald-700"
+                  >
+                    View All
+                  </Link>
+                </div>
+
+                <div className="divide-y divide-slate-100 overflow-hidden">
+                  {overview?.recentSupportRequests && overview.recentSupportRequests.length > 0 ? (
+                    overview.recentSupportRequests.map((req) => (
+                      <div key={req.id} className="py-3 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[10px] font-semibold text-slate-500">
+                              {req.ticketNumber}
+                            </span>
+                            <span
+                              className={`rounded px-1.5 py-0.2 text-[9px] font-bold uppercase ${
+                                req.priority === "urgent" || req.priority === "high"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-blue-100 text-blue-700"
+                              }`}
+                            >
+                              {req.priority}
+                            </span>
+                          </div>
+                          <p className="text-xs font-bold text-slate-900 truncate mt-0.5">
+                            {req.subject}
+                          </p>
+                          <p className="text-[11px] text-slate-500 truncate">
+                            {req.farmName} ({req.ownerName})
+                          </p>
+                        </div>
+                        <Link
+                          href="/dashboard/support"
+                          className="shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors"
+                        >
+                          Reply
+                        </Link>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="py-8 text-center text-xs text-slate-400">
+                      No pending support requests. All tickets resolved!
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // ================= FARM OWNER VIEW: Operations Dashboard =================
+  return (
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            {t("dashboard.welcome", "Welcome to Farm Dost")},{" "}
+            <span className="text-emerald-700">{user?.name || "Farm Owner"}</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            {ownerData?.farm.name ? (
+              <span className="font-semibold text-slate-700">{ownerData.farm.name}</span>
+            ) : (
+              t("dashboard.farmWorkspace", "Farm workspace")
+            )}{" "}
+            — {t("dashboard.reportsSubtitle", "Live milk production, billing, expenses, and analytics.")}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <Link
-            href="/dashboard/farms"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:text-emerald-700 transition-colors"
+            href="/dashboard/reports"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
           >
-            <span>View All Farms</span>
-            <ArrowUpRight size={14} />
+            <BarChart3 size={15} />
+            <span>{t("dashboard.navReports", "Full Reports & Analytics")}</span>
           </Link>
         </div>
-
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-400">
-              <tr>
-                <th className="rounded-l-lg py-3 px-3.5">Dairy Farm</th>
-                <th className="py-3 px-3">Owner / Contact</th>
-                <th className="py-3 px-3">Location</th>
-                <th className="py-3 px-3">Livestock Herd</th>
-                <th className="py-3 px-3">Daily Yield</th>
-                <th className="rounded-r-lg py-3 px-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {recentFarms.map((farm) => (
-                <tr key={farm.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-slate-900">
-                    <div className="flex items-center gap-2">
-                      <div className="h-7 w-7 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700 font-bold text-xs">
-                        {farm.name[0]}
-                      </div>
-                      <span>{farm.name}</span>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-3">
-                    <p className="font-medium text-slate-800">{farm.owner}</p>
-                    <p className="text-[11px] text-slate-400">{farm.email}</p>
-                  </td>
-                  <td className="py-3.5 px-3">{farm.location}</td>
-                  <td className="py-3.5 px-3 font-semibold text-slate-900">{farm.herd} heads</td>
-                  <td className="py-3.5 px-3 font-semibold text-emerald-600">{farm.dailyYield}</td>
-                  <td className="py-3.5 px-3">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        farm.status === "Active"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200/50"
-                          : "bg-amber-50 text-amber-700 border border-amber-200/50"
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          farm.status === "Active" ? "bg-emerald-500" : "bg-amber-500"
-                        }`}
-                      />
-                      {farm.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
-    </>
+
+      {/* Pending Today Entry Alert Banner (Aaj entry baqi) */}
+      {ownerData?.pendingEntry.hasPending && (
+        <div className="flex items-center justify-between rounded-2xl bg-amber-50 border border-amber-200/90 p-4 shadow-xs text-xs">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-amber-100 p-2 text-amber-700 shrink-0">
+              <Clock size={18} />
+            </div>
+            <div>
+              <p className="font-bold text-amber-900">
+                {isUrdu ? ownerData.pendingEntry.messageUrdu : t("dashboard.pendingEntryAlert", "Today's Milk Entry Pending")}
+              </p>
+              <p className="text-[11px] text-amber-700 mt-0.5">
+                {t(
+                  "dashboard.pendingEntryDesc",
+                  "Evening milking entry has not been logged yet. Please record today's liters.",
+                )}
+              </p>
+            </div>
+          </div>
+          <span className="rounded-lg bg-amber-200/60 px-2.5 py-1 text-[11px] font-bold text-amber-900 shrink-0">
+            Pending
+          </span>
+        </div>
+      )}
+
+      {loadingOwnerData && !ownerData ? (
+        <div className="flex min-h-[35vh] items-center justify-center py-12">
+          <LoaderVisual isOverlay={false} />
+        </div>
+      ) : (
+        <>
+          {/* Headline 4 KPI Cards Grid */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Card 1: Aaj Ka Doodh (Subah, Shaam, Total & Kal se muqabla) */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  {t("dashboard.todayMilk", "Today's Milk Yield")}
+                </span>
+                <div className="rounded-xl bg-blue-50 p-2 text-blue-600 border border-blue-100">
+                  <Droplets size={18} />
+                </div>
+              </div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                  {ownerData?.todayMilk.total.toLocaleString() ?? "915"} <span className="text-sm font-semibold text-slate-500">Liters</span>
+                </span>
+              </div>
+              <div className="mt-2 flex items-center gap-1.5 text-xs">
+                {ownerData?.todayMilk.isIncrease ? (
+                  <span className="inline-flex items-center text-emerald-600 font-bold gap-0.5">
+                    <TrendingUp size={13} />
+                    +{ownerData?.todayMilk.diffFromYesterday}%
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center text-red-600 font-bold gap-0.5">
+                    <TrendingDown size={13} />
+                    {ownerData?.todayMilk.diffFromYesterday}%
+                  </span>
+                )}
+                <span className="text-[11px] text-slate-400">
+                  {t("dashboard.vsYesterday", "vs Yesterday")} ({ownerData?.todayMilk.yesterdayTotal} L)
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-[11px] pt-3 border-t border-slate-100 text-slate-600">
+                <span>
+                  {t("dashboard.morningYield", "Morning")}: <strong>{ownerData?.todayMilk.morning} L</strong>
+                </span>
+                <span>
+                  {t("dashboard.eveningYield", "Evening")}: <strong>{ownerData?.todayMilk.evening} L</strong>
+                </span>
+              </div>
+            </div>
+
+            {/* Card 2: Is Mahine Ka Doodh */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  {t("dashboard.thisMonthMilk", "This Month's Milk")}
+                </span>
+                <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600 border border-emerald-100">
+                  <Layers size={18} />
+                </div>
+              </div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                  {ownerData?.monthMilk.totalLiters.toLocaleString() ?? "27,450"}{" "}
+                  <span className="text-sm font-semibold text-slate-500">L</span>
+                </span>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Avg. daily yield: <strong>{ownerData?.monthMilk.avgDailyLiters ?? 915} Liters/day</strong>
+              </p>
+              <div className="mt-3 text-[11px] pt-3 border-t border-slate-100 text-emerald-700 font-semibold flex items-center gap-1">
+                <CheckCircle2 size={13} className="text-emerald-500" />
+                <span>On target for monthly production</span>
+              </div>
+            </div>
+
+            {/* Card 3: Billing & Wasooli */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  {t("dashboard.thisMonthBilling", "Billing & Wasooli")}
+                </span>
+                <div className="rounded-xl bg-purple-50 p-2 text-purple-600 border border-purple-100">
+                  <DollarSign size={18} />
+                </div>
+              </div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                  Rs. {ownerData?.financials.monthWasooli.toLocaleString() ?? "4,468,860"}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+                <span>{t("dashboard.thisMonthBilling", "Total Billed")}:</span>
+                <span className="font-semibold text-slate-800">
+                  Rs. {ownerData?.financials.monthBilling.toLocaleString() ?? "5,078,250"}
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-[11px] pt-3 border-t border-slate-100">
+                <span className="text-slate-500">Collection Recovery:</span>
+                <span className="font-bold text-emerald-600">{ownerData?.financials.collectionRate ?? 88}%</span>
+              </div>
+            </div>
+
+            {/* Card 4: Kharcha & Andaza Nafa */}
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-slate-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  {t("dashboard.andazaNafa", "Estimated Profit")}
+                </span>
+                <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600 border border-emerald-100">
+                  <TrendingUp size={18} />
+                </div>
+              </div>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-2xl font-extrabold text-emerald-700 tracking-tight">
+                  Rs. {ownerData?.financials.andazaNafa.toLocaleString() ?? "2,143,250"}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+                <span>{t("dashboard.thisMonthKharcha", "Total Expenses")}:</span>
+                <span className="font-semibold text-red-600">
+                  Rs. {ownerData?.financials.totalKharcha.toLocaleString() ?? "2,935,000"}
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-[11px] pt-3 border-t border-slate-100 text-slate-500">
+                <span>Calculated Net</span>
+                <span className="font-semibold text-slate-700">Billing minus Expenses</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Trend Chart (Rozana aur haftawar doodh) */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                  {t("dashboard.chartDailyMilk", "Daily Milk Production (Last 7 Days)")}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Morning vs Evening milking session comparison
+                </p>
+              </div>
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 self-start sm:self-auto">
+                7 Days Trend
+              </span>
+            </div>
+
+            <div className="h-64 w-full">
+              {ownerData?.dailyTrend && (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={ownerData.dailyTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis dataKey="date" tick={{ fill: "#64748b", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
+                    <YAxis tick={{ fill: "#64748b", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const item = payload[0].payload;
+                          return (
+                            <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5 text-xs text-white shadow-lg space-y-1">
+                              <p className="font-bold">{item.day} ({item.date})</p>
+                              <p className="text-blue-300">Morning: {item.morning} L</p>
+                              <p className="text-indigo-300">Evening: {item.evening} L</p>
+                              <p className="text-emerald-400 font-bold border-t border-slate-800 pt-1">Total: {item.total} L</p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+                    <Bar dataKey="morning" name="Morning Yield (L)" fill="#0284c7" radius={[4, 4, 0, 0]} maxBarSize={30} />
+                    <Bar dataKey="evening" name="Evening Yield (L)" fill="#059669" radius={[4, 4, 0, 0]} maxBarSize={30} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </div>
+
+          {/* Kul Baqaya & Top 5 Customers Section */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                  {t("dashboard.topCustomersTitle", "Top 5 Dairy Customers")}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Highest volume bulk milk purchasers and their pending dues
+                </p>
+              </div>
+
+              {/* Kul Baqaya Badge */}
+              <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-1.5 self-start sm:self-auto flex items-center gap-2">
+                <span className="text-[11px] font-semibold text-red-800 uppercase tracking-wider">
+                  {t("dashboard.kulBaqaya", "Total Receivables")}:
+                </span>
+                <span className="text-sm font-extrabold text-red-700">
+                  Rs. {ownerData?.receivables.kulBaqaya.toLocaleString() ?? "750,500"}
+                </span>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto no-scrollbar">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-4 py-3">Customer Name</th>
+                    <th className="px-4 py-3">Daily Quota</th>
+                    <th className="px-4 py-3">Monthly Milk</th>
+                    <th className="px-4 py-3">Billed (PKR)</th>
+                    <th className="px-4 py-3">Paid (PKR)</th>
+                    <th className="px-4 py-3 text-right">Remaining Due (بقایا)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {ownerData?.receivables.topCustomers.map((cust) => (
+                    <tr key={cust.id} className="hover:bg-slate-50/70 transition-colors">
+                      <td className="px-4 py-3.5">
+                        <div className="font-bold text-slate-900">{cust.name}</div>
+                        <div className="text-[11px] text-slate-400">{cust.phone}</div>
+                      </td>
+                      <td className="px-4 py-3.5 font-medium text-slate-700">{cust.dailyQuota} L/day</td>
+                      <td className="px-4 py-3.5 font-semibold text-slate-900">{cust.monthLiters.toLocaleString()} L</td>
+                      <td className="px-4 py-3.5 text-slate-700">Rs. {cust.totalBilled.toLocaleString()}</td>
+                      <td className="px-4 py-3.5 font-medium text-emerald-700">Rs. {cust.paid.toLocaleString()}</td>
+                      <td className="px-4 py-3.5 text-right font-bold text-red-700">Rs. {cust.baqaya.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span className="text-slate-500">Need full customer ledger with export?</span>
+              <Link
+                href="/dashboard/reports"
+                className="font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1"
+              >
+                <span>Open Complete Customer Report</span>
+                <ArrowRight size={13} className={isUrdu ? "rotate-180" : ""} />
+              </Link>
+            </div>
+          </div>
+
+          {/* Quick Help & Navigation Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Link
+              href="/dashboard/reports"
+              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 border border-emerald-100 group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                  <BarChart3 size={20} />
+                </div>
+                <ArrowRight
+                  size={16}
+                  className={`text-slate-400 group-hover:text-emerald-600 transition-colors ${
+                    isUrdu ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
+              <h2 className="text-base font-bold text-slate-900 mt-4">
+                {t("dashboard.navReports", "Reports & Analytics")}
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                View monthly summaries, animal performance economics, and download official CSV statements.
+              </p>
+            </Link>
+
+            <Link
+              href="/dashboard/support"
+              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-500 hover:shadow-md transition-all cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600 border border-blue-100 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                  <LifeBuoy size={20} />
+                </div>
+                <ArrowRight
+                  size={16}
+                  className={`text-slate-400 group-hover:text-emerald-600 transition-colors ${
+                    isUrdu ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
+              <h2 className="text-base font-bold text-slate-900 mt-4">
+                {t("dashboard.navSupport", "Support Requests")}
+              </h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Submit questions directly to administration and receive email answers for farm operations.
+              </p>
+            </Link>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

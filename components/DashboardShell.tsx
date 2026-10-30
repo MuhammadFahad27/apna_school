@@ -6,6 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Building2,
+  Users,
+  LifeBuoy,
+  BarChart3,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -85,9 +89,57 @@ export function DashboardShell({
             icon: LayoutDashboard,
           },
           {
+            href: "/dashboard/reports",
+            label: t("dashboard.navReports", "Reports & Analytics"),
+            icon: BarChart3,
+          },
+          {
             href: "/dashboard/farms",
             label: t("dashboard.navFarms", "Dairy Farms"),
             icon: Building2,
+          },
+          {
+            href: "/dashboard/employees",
+            label: t("dashboard.navEmployees", "Staff & Employees"),
+            icon: Users,
+          },
+          {
+            href: "/dashboard/support",
+            label: t("dashboard.navSupport", "Support Requests"),
+            icon: LifeBuoy,
+          },
+          {
+            href: "/dashboard/settings",
+            label: t("dashboard.navSettings", "Farm Settings"),
+            icon: Settings,
+          },
+        ]
+      : (currentUser?.role || role) === "farm_owner"
+      ? [
+          {
+            href: "/dashboard",
+            label: t("dashboard.navDashboard", "Farm Workspace"),
+            icon: LayoutDashboard,
+          },
+          {
+            href: "/dashboard/reports",
+            label: t("dashboard.navReports", "Reports & Analytics"),
+            icon: BarChart3,
+          },
+          {
+            href: "/dashboard/employees",
+            label: t("dashboard.navEmployees", "Staff & Employees"),
+            icon: Users,
+          },
+          {
+            href: "/dashboard/support",
+            label: t("dashboard.navSupport", "Support Requests"),
+            icon: LifeBuoy,
+          },
+          {
+            href: "/dashboard/settings",
+            label: t("dashboard.navSettings", "Farm Settings"),
+            icon: Settings,
           },
         ]
       : [
@@ -104,9 +156,17 @@ export function DashboardShell({
     router.replace("/login");
   };
 
-  const displayEmail = currentUser?.email || "admin@farmdost.com";
-  const initials = (displayEmail[0] || "A").toUpperCase();
-  const roleName = (currentUser?.role || role) === "admin" ? "System Admin" : "Farm Owner";
+  const displayEmail = currentUser?.email || currentUser?.phone || "admin@farmdost.com";
+  const initials = (currentUser?.name?.[0] || displayEmail[0] || "U").toUpperCase();
+  const currentRole = currentUser?.role || role;
+  const roleName =
+    currentRole === "admin"
+      ? "System Admin"
+      : currentRole === "farm_owner"
+      ? "Farm Owner"
+      : currentRole === "manager"
+      ? "Farm Manager"
+      : "Farm Worker";
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -207,7 +267,17 @@ export function DashboardShell({
             <span className="font-medium text-slate-500">Portal</span>
             <span>/</span>
             <span className="font-semibold text-white">
-              {pathname === "/dashboard/farms" ? "Dairy Farms" : "Dashboard Overview"}
+              {pathname === "/dashboard/farms"
+                ? t("dashboard.navFarms", "Dairy Farms")
+                : pathname.startsWith("/dashboard/employees")
+                ? t("dashboard.navEmployees", "Staff & Employees")
+                : pathname.startsWith("/dashboard/reports")
+                ? t("dashboard.navReports", "Reports & Analytics")
+                : pathname.startsWith("/dashboard/support")
+                ? t("dashboard.navSupport", "Support Requests")
+                : pathname.startsWith("/dashboard/settings")
+                ? t("dashboard.navSettings", "Farm Settings")
+                : t("dashboard.navDashboard", "Dashboard Overview")}
             </span>
           </div>
 
