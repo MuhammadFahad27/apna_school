@@ -166,6 +166,7 @@ export default function SettingsPage() {
 
       // Update localStorage so sidebar immediately reflects changes
       const stored = localStorage.getItem("school_user");
+      let updatedUser = null;
       if (stored) {
         const parsed = JSON.parse(stored);
         parsed.school = {
@@ -173,6 +174,11 @@ export default function SettingsPage() {
           ...res.school,
         };
         localStorage.setItem("school_user", JSON.stringify(parsed));
+        updatedUser = parsed;
+      }
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("school_user_updated", { detail: updatedUser }));
       }
 
       toast.success(
@@ -225,11 +231,17 @@ export default function SettingsPage() {
 
       // Update local storage
       const stored = localStorage.getItem("school_user");
+      let updatedUser = null;
       if (stored) {
         const parsed = JSON.parse(stored);
         parsed.name = res.user.name;
         parsed.phone = res.user.phone;
         localStorage.setItem("school_user", JSON.stringify(parsed));
+        updatedUser = parsed;
+      }
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("school_user_updated", { detail: updatedUser }));
       }
 
       setUserData((prev) => ({ ...prev, newPassword: "", confirmPassword: "" }));

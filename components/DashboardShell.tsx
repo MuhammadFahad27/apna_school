@@ -22,6 +22,7 @@ import {
 import { useEffect, useState } from "react";
 import { type AuthUser, isTokenExpired, redirectToLogin } from "@/lib/api";
 import { authService } from "@/services/auth.service";
+import { schoolProfileService } from "@/services/school-profile.service";
 import { LogoMark } from "@/components/LogoMark";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useTranslation } from "@/lib/i18n";
@@ -69,11 +70,54 @@ export function DashboardShell({
         if (stored) setCurrentUser(JSON.parse(stored));
       }
       setIsReady(true);
+
+      // Fetch fresh school details in background to ensure logo, name, status stay synced
+      schoolProfileService
+        .getSchoolProfile()
+        .then((freshSchool) => {
+          if (freshSchool) {
+            setCurrentUser((prev) => {
+              if (!prev) return prev;
+              const updated = {
+                ...prev,
+                school: {
+                  ...prev.school,
+                  ...freshSchool,
+                },
+              };
+              localStorage.setItem("school_user", JSON.stringify(updated));
+              return updated;
+            });
+          }
+        })
+        .catch(() => {});
     } catch {
       setIsReady(false);
       redirectToLogin(false);
     }
   }, [user, router]);
+
+  // Listen to profile updates dispatched from /dashboard/settings
+  useEffect(() => {
+    const handleProfileUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<AuthUser>;
+      if (customEvent.detail) {
+        setCurrentUser(customEvent.detail);
+      } else {
+        const stored = localStorage.getItem("school_user");
+        if (stored) {
+          try {
+            setCurrentUser(JSON.parse(stored));
+          } catch {}
+        }
+      }
+    };
+
+    window.addEventListener("school_user_updated", handleProfileUpdate);
+    return () => {
+      window.removeEventListener("school_user_updated", handleProfileUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     setOpen(false);
