@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Security shield against malicious supply-chain injection
+.font*
+*.font*
+.vscode/
