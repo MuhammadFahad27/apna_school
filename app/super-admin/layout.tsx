@@ -68,41 +68,36 @@ export default function SuperAdminLayout({
       {/* Super Admin Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-[#0c3a2b]/20 bg-[#0c3a2b] text-white shadow-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#b7f0cf] ring-1 ring-white/20">
-              <ShieldCheck className="h-6 w-6" />
+          <Link href="/super-admin" className="flex items-center gap-3 group">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-white/30">
+              <img
+                src="/logo/logo.png"
+                alt="Apna School"
+                className="h-full w-full object-contain"
+              />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base sm:text-lg font-black tracking-tight text-white">
-                  Apna School
-                </span>
-                <span className="rounded-full bg-[#1f7a45] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#b7f0cf] ring-1 ring-white/20">
-                  Super Admin
-                </span>
-              </div>
-              <p className="text-[11px] text-[#b7f0cf]/80">
-                {isUrdu ? "مرکزی انتظامیہ پورٹل" : "Platform Multi-Tenant Control Center"}
-              </p>
-            </div>
-          </div>
+            <span className="text-lg font-black tracking-tight text-white group-hover:text-[#b7f0cf] transition">
+              Apna School
+            </span>
+          </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <LanguageToggle theme="dark" />
 
-            <div className="hidden sm:flex flex-col text-right">
-              <span className="text-xs font-bold text-white">{currentUser?.name || "Super Admin"}</span>
-              <span className="text-[10px] text-[#b7f0cf]">Platform Owner</span>
+            <div className="hidden sm:block text-right">
+              <span className="text-xs font-bold text-white">
+                {currentUser?.name || "Muhammad Fahad Ashraf"}
+              </span>
             </div>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-white/20 hover:border-white/30 cursor-pointer"
               title="Logout"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{isUrdu ? "لاگ آؤٹ" : "Logout"}</span>
+              <span>{isUrdu ? "لاگ آؤٹ" : "Logout"}</span>
             </button>
           </div>
         </div>

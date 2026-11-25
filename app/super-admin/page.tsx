@@ -160,13 +160,8 @@ export default function SuperAdminPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0c3a2b]">
-            {isUrdu ? "اسکولز اور ٹیننٹس کا انتظام" : "School Tenants & Subscriptions"}
+            {isUrdu ? "اسکولز مینجمنٹ" : "School Management"}
           </h1>
-          <p className="text-xs sm:text-sm text-[#5d7a6b] mt-1">
-            {isUrdu
-              ? "مرکزی ڈیش بورڈ برائے نئے اسکولز کا اندراج، ایڈمن اکاؤنٹس اور نظام کی نگرانی"
-              : "Manage multi-tenant school instances, create new school owners, and track platform metrics"}
-          </p>
         </div>
 
         <button
@@ -175,14 +170,14 @@ export default function SuperAdminPage() {
           className="inline-flex items-center gap-2 rounded-2xl bg-[#0c3a2b] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#15533e] transition cursor-pointer self-start sm:self-center"
         >
           <Plus className="h-4 w-4" />
-          <span>{isUrdu ? "+ نیا اسکول شامل کریں" : "+ Register New School"}</span>
+          <span>{isUrdu ? "نیا اسکول رجسٹر کریں" : "Register New School"}</span>
         </button>
       </div>
 
       {/* 2. Platform KPI Cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Total Schools */}
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-[#d7e6dc] shadow-xs">
+        <div className="rounded-3xl bg-white p-5 border border-[#d7e6dc] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#5d7a6b]">
               {isUrdu ? "کل رجسٹرڈ اسکولز" : "Registered Schools"}
@@ -195,12 +190,12 @@ export default function SuperAdminPage() {
             {loadingStats ? "—" : statsData?.schools.total ?? 0}
           </p>
           <div className="mt-2 flex items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {statsData?.schools.active ?? 0} Active
             </span>
             {Boolean(statsData?.schools.suspended) && (
-              <span className="inline-flex items-center gap-1 font-semibold text-rose-600">
+              <span className="inline-flex items-center gap-1 font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
                 <XCircle className="h-3.5 w-3.5" />
                 {statsData?.schools.suspended} Suspended
               </span>
@@ -209,10 +204,10 @@ export default function SuperAdminPage() {
         </div>
 
         {/* Total Students Across All Schools */}
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-[#d7e6dc] shadow-xs">
+        <div className="rounded-3xl bg-white p-5 border border-[#d7e6dc] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#5d7a6b]">
-              {isUrdu ? "تمام اسکولز کے طلباء" : "Platform Students"}
+              {isUrdu ? "طلباء کی کل تعداد" : "Total Students"}
             </span>
             <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#1f7a45]/10 text-[#1f7a45]">
               <GraduationCap className="h-5 w-5" />
@@ -225,12 +220,12 @@ export default function SuperAdminPage() {
         </div>
 
         {/* Total Teachers & Staff */}
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-[#d7e6dc] shadow-xs">
+        <div className="rounded-3xl bg-white p-5 border border-[#d7e6dc] shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#5d7a6b]">
-              {isUrdu ? "اساتذہ و ملازمین" : "Platform Teachers & Staff"}
+              {isUrdu ? "اساتذہ و اسٹاف" : "Teachers & Staff"}
             </span>
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-amber-500/10 text-amber-700">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#0c3a2b]/10 text-[#0c3a2b]">
               <Users className="h-5 w-5" />
             </span>
           </div>
@@ -241,33 +236,13 @@ export default function SuperAdminPage() {
                 (statsData?.platform_users.total_staff ?? 0)}
           </p>
           <p className="mt-2 text-xs text-[#5d7a6b]">
-            {statsData?.platform_users.total_teachers ?? 0} Teachers, {statsData?.platform_users.total_staff ?? 0} Staff
-          </p>
-        </div>
-
-        {/* Active Plans */}
-        <div className="rounded-3xl bg-white p-5 ring-1 ring-[#d7e6dc] shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#5d7a6b]">
-              {isUrdu ? "سبسکرپشن پلانز" : "Active Plans"}
-            </span>
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-teal-500/10 text-teal-700">
-              <Sparkles className="h-5 w-5" />
-            </span>
-          </div>
-          <p className="mt-3 text-3xl font-black text-[#0c3a2b]">
-            {loadingStats
-              ? "—"
-              : (statsData?.plans.standard ?? 0) + (statsData?.plans.premium ?? 0)}
-          </p>
-          <p className="mt-2 text-xs text-[#5d7a6b]">
-            {statsData?.plans.standard ?? 0} Standard, {statsData?.plans.premium ?? 0} Premium
+            {statsData?.platform_users.total_teachers ?? 0} Teachers • {statsData?.platform_users.total_staff ?? 0} Staff
           </p>
         </div>
       </div>
 
       {/* 3. Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#d7e6dc] shadow-xs">
+      <div className="flex flex-col sm:flex-row items-center gap-3 rounded-2xl border border-[#d7e6dc] bg-white p-3.5 shadow-xs">
         <div className="relative w-full flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5d7a6b]" />
           <input
@@ -275,7 +250,7 @@ export default function SuperAdminPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={isUrdu ? "اسکول کا نام، کوڈ یا ای میل تلاش کریں..." : "Search school by name, code, or owner email..."}
-            className="w-full rounded-xl border border-[#d7e6dc] bg-[#f9fbf9] py-2 pl-10 pr-4 text-xs font-medium text-[#10261c] focus:border-[#0c3a2b] focus:outline-none"
+            className="w-full rounded-xl border border-[#d7e6dc] bg-[#f9fbf9] py-2.5 pl-10 pr-4 text-xs font-medium text-[#10261c] placeholder:text-[#8ea89a] transition focus:border-[#0c3a2b] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0c3a2b]"
           />
         </div>
 
@@ -284,23 +259,11 @@ export default function SuperAdminPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-[#d7e6dc] bg-[#f9fbf9] px-3 py-2 text-xs font-semibold text-[#10261c] focus:outline-none"
+            className="rounded-xl border border-[#d7e6dc] bg-[#f9fbf9] px-3.5 py-2.5 text-xs font-semibold text-[#10261c] transition focus:border-[#0c3a2b] focus:bg-white focus:outline-none cursor-pointer"
           >
             <option value="all">{isUrdu ? "تمام اسٹیٹس" : "All Status"}</option>
             <option value="active">{isUrdu ? "فعال (Active)" : "Active"}</option>
             <option value="suspended">{isUrdu ? "معطل (Suspended)" : "Suspended"}</option>
-          </select>
-
-          {/* Plan Filter */}
-          <select
-            value={planFilter}
-            onChange={(e) => setPlanFilter(e.target.value)}
-            className="rounded-xl border border-[#d7e6dc] bg-[#f9fbf9] px-3 py-2 text-xs font-semibold text-[#10261c] focus:outline-none"
-          >
-            <option value="all">{isUrdu ? "تمام پلانز" : "All Plans"}</option>
-            <option value="starter">Starter</option>
-            <option value="standard">Standard</option>
-            <option value="premium">Premium</option>
           </select>
         </div>
       </div>
