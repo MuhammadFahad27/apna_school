@@ -1,12 +1,12 @@
-# Farm Dost (فارم دوست) — Smart Dairy Farm Management Portal
+# Apna School (اپنا اسکول) — Multi-Tenant Cloud School Platform
 
 <p align="center">
-  <img src="public/logo/main_logo.jpg" alt="Farm Dost Logo" width="96" height="96" style="border-radius: 20px;" />
+  <img src="public/logo/logo.png" alt="Apna School Logo" width="120" height="120" style="object-fit: contain;" />
 </p>
 
 <p align="center">
-  <strong>Complete digital OS for modern dairy farm owners.</strong><br />
-  Track daily milk yields, livestock herd health, employee payroll & salary advances (پیشگی), and daily farm expenses in real time.
+  <strong>Comprehensive SaaS Platform for Modern Educational Institutions.</strong><br />
+  Automate student admissions, 3-copy compliant fee vouchers, teacher & staff payroll, and daily institutional expenses on a unified cloud architecture.
 </p>
 
 <p align="center">
@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/React-19.3-blue?logo=react" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-5-blue?logo=typescript" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?logo=tailwindcss" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/TanStack_Query-v5-FF4154?logo=react-query" alt="React Query" />
   <img src="https://img.shields.io/badge/Motion-Framer-purple?logo=framer" alt="Framer Motion" />
   <img src="https://img.shields.io/badge/Languages-English%20%7C%20%D8%A7%D8%B1%D8%AF%D9%88-green" alt="i18n" />
 </p>
@@ -22,37 +23,45 @@
 
 ## 📌 Overview
 
-**Farm Dost** is designed specifically for commercial and progressive dairy farm owners. Traditional notebook registers lead to forgotten salary advances, untracked feed wastage, and lack of clarity on the true cost per liter. Farm Dost replaces paper registers with an automated, bilingual digital workspace.
+**Apna School** is an end-to-end multi-tenant SaaS application built to modernize school administration and eliminate manual paperwork. With a dedicated **Super Admin** control center, platform owners can register multiple school tenants, customize white-label branding, manage subscription tiers, and provide each school owner with an isolated, secure workspace.
 
 ---
 
 ## 🚀 Key Modules & Capabilities
 
-### 🥛 1. Milk Production & Yield Tracking
-- Record morning and evening milk quantities per cattle tag or batch.
-- Track Fat percentage, Solids-Not-Fat (SNF), and quality grades (Grade A / Standard).
-- Monitor bulk dispatch, customer balances, and pending receivables.
+### 👑 1. Central Super Admin Portal (`/super-admin`)
+- Platform-wide KPI analytics (Total Schools, Active Tenants, Total Students, Active Plans).
+- Register new schools with instant credential generation and automated SMTP welcome emails.
+- Tenant status toggling (Active / Suspended) and tier limits (Max Students, Max Teachers).
 
-### 🐄 2. Livestock & Cattle Herd Management
-- Maintain digital profiles for cows and buffaloes with tag numbers, breed pedigree, and lactation days.
-- Automated tracking of artificial insemination (AI) schedules, heat detection, pregnancy confirmation, and expected calving dates.
-- Vaccination schedules and medical records (FMD booster alerts, deworming cycles).
+### 🎓 2. Student Lifecycle & Admissions (`/dashboard/students`)
+- Complete student profiles: Roll No, Admission No, Father details, contact numbers, and emergency information.
+- Flexible filtering by class, section, status, and gender with real-time search.
+- Academic session management and enrollment history.
 
-### 👥 3. Farm Staff Attendance & Payroll
-- Track daily attendance of milkers, fodder handlers, and drivers.
-- Manage salary advances (**پیشگی رقم**) with automated balance adjustments.
-- Generate transparent monthly salary slips with food/silage allowances.
+### 🧾 3. Automated 3-Copy Fee Vouchers (`/dashboard/fee-vouchers`)
+- One-click bulk fee voucher generation with custom fee heads, arrears, and late fee calculations.
+- Printable compliant 3-copy vouchers (**School Copy**, **Bank Copy**, **Student Copy**) styled with dynamic school branding.
 
-### 💰 4. 360° Dairy Expenses & Net Profit Ledger
-- Track every rupee: green fodder (چارہ), concentrate (ونڈا), silage, veterinary medicines, tube-well electricity, and diesel.
-- Real-time **Cost-per-Liter** calculation to maximize monthly margins.
+### 💼 4. Teacher & Staff Payroll Engine (`/dashboard/payroll`)
+- Monthly payroll runs for teaching and administrative staff.
+- Manage base salaries, allowances, deductions, and bonuses.
+- Printable, professional digital payslips.
 
-### 📱 5. Android Mobile App (Coming Soon)
-- Integrated Android phone mockup on the landing page highlighting the upcoming mobile companion app for barn-side data entry.
+### 💰 5. Institutional Expense Ledger (`/dashboard/expenses`)
+- Categorized daily expense records (Utilities, Maintenance, Supplies, Events).
+- Real-time ledger summary and cashflow tracking.
 
-### 🌐 6. Native Bilingual Architecture (English & اردو)
-- Full **Urdu & English** localization with 1-click switcher.
-- Automatic **RTL (Right-to-Left)** layout adaptation and dedicated typography for crisp readability.
+### 🎨 6. Dynamic White-Label Branding
+- No hardcoded school names: headers, sidebars, fee vouchers, and reports render each school's dynamic logo, code, and campus address.
+
+### 🌐 7. Native Bilingual Experience (English & اردو)
+- 1-click seamless toggle between English and Urdu.
+- Automatic **RTL (Right-to-Left)** layout adaptation with typography optimized via `Noto Sans Arabic`.
+
+### ⚡ 8. TanStack React Query Caching
+- Real-time background sync and optimistic updates across all CRUD operations.
+- Zero manual refresh dependency.
 
 ---
 
@@ -62,131 +71,99 @@
 - **Core Library**: [React 19](https://react.dev/)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **Data Fetching & Cache**: [TanStack React Query v5](https://tanstack.com/query)
 - **Animations**: [Motion (`motion/react`)](https://motion.dev/)
 - **Typography**: 
-  - **DM Sans** (Low-contrast geometric sans-serif for responsive screens & dense data)
-  - **Noto Sans Arabic** (Refined, high-legibility Urdu typography)
+  - **DM Sans** (Clean geometric UI typography)
+  - **Fraunces** (Editorial display serif)
+  - **Noto Sans Arabic** (Refined Urdu legibility)
 - **Icons**: [Lucide React](https://lucide.dev/)
-- **State Management**: [Zustand](https://github.com/pmndrs/zustand)
-- **Forms & Validation**: React Hook Form, Zod
+- **Notifications**: [Sonner](https://sonner.emilkowal.ski/)
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-farm_dost_portal/
+apna_school_portal/
 ├── app/
-│   ├── layout.tsx             # Root layout, DM Sans font & i18n Provider
-│   ├── globals.css            # Tailwind v4 theme tokens & typography rules
-│   ├── page.tsx               # Main landing page
-│   ├── favicon.ico            # Brand favicon
-│   ├── icon.jpg               # App Router icon
-│   └── login/
-│       └── page.tsx           # Split-screen responsive authentication page
-├── components/
-│   ├── Navbar.tsx             # Executive dark header matching footer reflections
-│   ├── Hero.tsx               # Left-aligned hero, multi-line cadence & stats
-│   ├── AndroidPhoneMockup.tsx # Android device mockup with automated cow photo slider
-│   ├── PhotoShowcase.tsx      # Clean dual-image operational showcase
-│   ├── FeatureGrid.tsx        # Core dairy module cards with motion reveals
-│   ├── InteractivePreview.tsx # Live interactive tabs (Milk, Cattle, Staff, Expenses)
-│   ├── ComparisonSection.tsx  # Traditional Register vs. Farm Dost digital clarity
-│   ├── Testimonials.tsx       # Real dairy farm manager testimonials
-│   ├── CtaSection.tsx         # Pre-footer banner with dairy background blend
-│   ├── Footer.tsx             # Midnight slate footer with language switcher & links
-│   └── LanguageToggle.tsx     # English / اردو button pill switcher
-├── locales/
-│   ├── english.json           # Scalable translation keys for all modules
-│   └── urdu.json              # Authentic Urdu dairy terminology
-├── lib/
-│   ├── i18n.tsx               # Translation context, RTL sync & localStorage persistence
-│   └── utils.ts              # Styling utilities
+│   ├── layout.tsx             # Root layout, fonts, metadata & providers
+│   ├── page.tsx               # SaaS marketing landing page
+│   ├── login/                 # Smart unified login (Super Admin & School Staff)
+│   ├── forgot-password/       # Password recovery request
+│   ├── reset-password/        # Secure password reset with token
+│   ├── super-admin/           # Protected Super Admin management portal
+│   └── dashboard/             # School tenant operations workspace
+│       ├── students/          # Student records & admissions
+│       ├── classes/           # Class & section configurations
+│       ├── teachers/          # Teacher registry
+│       ├── staff/             # Support staff management
+│       ├── fees/              # Student fee collection
+│       ├── fee-vouchers/      # 3-copy voucher generation & printing
+│       ├── payroll/           # Monthly pay runs & payslips
+│       └── expenses/          # Expense ledger & categories
+├── components/                # Reusable UI widgets, tables, modals & loaders
+├── hooks/                     # Custom React Query mutation & query hooks
+├── services/                  # Modular API client services
+├── locales/                   # English and Urdu localization dictionaries
 └── public/
-    ├── logo/
-    │   └── main_logo.jpg      # Official Farm Dost brand logo
-    └── landing_page/
-        ├── image_1.jpg        # Milking barn herd photograph
-        └── images_2.jpg       # Silage and feeding nutrition photograph
+    └── logo/logo.png          # Brand logo & assets
 ```
 
 ---
 
 ## ⚙️ Getting Started
 
-### Prerequisites
-- Node.js 18.18+ or Node.js 20+
-- npm, pnpm, or yarn
+### 1. Prerequisites
+- [Node.js](https://nodejs.org/) v18 or higher
+- [pnpm](https://pnpm.io/) or `npm`
 
-### Installation
-
-1. Navigate to the portal directory:
-   ```bash
-   cd farm_dost_portal
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   # or
-   pnpm install
-   ```
-
-3. Launch the development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Open [http://localhost:3000](http://localhost:3000) in your browser:
-   - **Landing Page**: `http://localhost:3000`
-   - **Sign In / Portal Access**: `http://localhost:3000/login`
-
----
-
-## 🌍 Localization Guide
-
-Translations are managed cleanly through JSON dictionaries:
-- `locales/english.json`
-- `locales/urdu.json`
-
-To add a new key, insert it into both files under the relevant namespace:
-```json
-// locales/english.json
-{
-  "newModule": {
-    "title": "Breeding Calendar"
-  }
-}
-
-// locales/urdu.json
-{
-  "newModule": {
-    "title": "نسل کشی کا کیلنڈر"
-  }
-}
-```
-Access anywhere in components using the `useTranslation` hook:
-```tsx
-const { t } = useTranslation();
-<h1>{t("newModule.title")}</h1>
+### 2. Installation
+```bash
+git clone https://github.com/MuhammadFahad27/apna_school.git
+cd apna_school
+npm install
 ```
 
+### 3. Environment Configuration
+Create a `.env.local` file based on `.env.example`:
+```bash
+cp .env.example .env.local
+```
+
+Configure your backend API URL:
+```env
+NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
+```
+
+### 4. Run Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
 ---
 
-## 🛣️ Roadmap
+## 🚢 Production Deployment
 
-- [x] High-converting modern Landing Page with left-aligned hero
-- [x] Android phone mockup with animated cow image slider
-- [x] Dual-language English and Urdu localization with RTL support
-- [x] Responsive split-screen Sign In page
-- [ ] Backend REST API / tRPC integration
-- [ ] Daily Milking Entry & Bulk Customer Billing Ledger
-- [ ] Livestock Insemination & Calving Cycle Prediction Engine
-- [ ] Staff Attendance & Salary Advances WhatsApp Notification Slips
-- [ ] Native Android (Kotlin/React Native) companion app
+The easiest way to deploy the portal is using the [Vercel Platform](https://vercel.com):
+
+1. Push your code to GitHub.
+2. Import the repository into Vercel.
+3. Add the environment variable:
+   - `NEXT_PUBLIC_BACKEND_URL`: Your deployed production backend API URL.
+4. Click **Deploy**.
 
 ---
 
-## 📄 License
+## 👨‍💻 Author & Contact
 
-Copyright © 2026 Farm Dost Technologies. All rights reserved.
+**Muhammad Fahad Ashraf**  
+- **WhatsApp / Phone**: [+92 323 3323883](https://wa.me/923233323883)  
+- **Email**: [fahadashraf.cs@gmail.com](mailto:fahadashraf.cs@gmail.com)  
+
+---
+
+<p align="center">
+  © 2026 Apna School. All rights reserved.
+</p>
