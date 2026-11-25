@@ -286,7 +286,7 @@ export default function SaaSMarketingLandingPage() {
       {/* 5. Clean Minimal Footer */}
       <footer className="border-t border-[#d7e6dc] bg-[#eef4f0] py-8 text-center text-xs text-[#5d7a6b]">
         <div className="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-center gap-2">
-          <p>© {new Date().getFullYear()} Apna School. All rights reserved.</p>
+          <p>© 2026 Apna School. All rights reserved.</p>
         </div>
       </footer>
     </div>
