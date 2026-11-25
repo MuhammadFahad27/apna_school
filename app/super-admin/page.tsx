@@ -120,7 +120,15 @@ export default function SuperAdminPage() {
     }
 
     try {
-      const res = await createSchoolMutation.mutateAsync(formData);
+      const payload = {
+        ...formData,
+        email: formData.email?.trim() ? formData.email.trim() : undefined,
+        owner_email: formData.owner_email.trim(),
+        owner_name: formData.owner_name.trim(),
+        name: formData.name.trim(),
+        code: formData.code.trim(),
+      };
+      const res = await createSchoolMutation.mutateAsync(payload as typeof formData);
       setIsCreateModalOpen(false);
       toast.success(res.message);
 
@@ -486,12 +494,12 @@ export default function SuperAdminPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-[#10261c]">Official Email</label>
+                    <label className="text-xs font-bold text-[#10261c]">Official School Email <span className="text-[#5d7a6b] font-normal">(Optional)</span></label>
                     <input
                       type="email"
                       value={formData.email || ""}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="info@school.edu.pk"
+                      placeholder="info@school.edu.pk (Optional)"
                       className="mt-1 w-full rounded-xl border border-[#d7e6dc] p-2.5 text-xs font-medium focus:border-[#0c3a2b] focus:outline-none"
                     />
                   </div>

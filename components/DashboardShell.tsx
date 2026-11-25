@@ -17,6 +17,7 @@ import {
   Settings,
   Menu,
   X,
+  LogOut,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type AuthUser, isTokenExpired, redirectToLogin } from "@/lib/api";
@@ -170,6 +171,14 @@ export function DashboardShell({
                 : currentUser?.role || (isUrdu ? "پرنسپل" : "Principal")}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-rose-500/30 hover:text-white transition cursor-pointer"
+            title={isUrdu ? "لاگ آؤٹ" : "Logout"}
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </div>
@@ -240,9 +249,18 @@ export function DashboardShell({
             </p>
           </div>
 
-          {/* Localization Toggle Button */}
-          <div className="shrink-0">
+          {/* Header Controls: Language Toggle & Logout Button */}
+          <div className="flex items-center gap-2 shrink-0">
             <LanguageToggle theme="light" />
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#d7e6dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#0c3a2b] shadow-xs transition hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 cursor-pointer"
+              title={isUrdu ? "لاگ آؤٹ" : "Logout"}
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{isUrdu ? "لاگ آؤٹ" : "Logout"}</span>
+            </button>
           </div>
         </header>
 
