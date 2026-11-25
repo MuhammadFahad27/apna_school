@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Building2,
   User,
   Image as ImageIcon,
-  Palette,
+  Upload,
+  Trash2,
   Phone,
   Mail,
   MapPin,
@@ -70,6 +71,73 @@ export default function SettingsPage() {
     newPassword: "",
     confirmPassword: "",
   });
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error(isUrdu ? "براہ کرم تصویر منتخب کریں" : "Please select an image file (PNG, JPG, WebP, SVG)");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(isUrdu ? "تصویر کا سائز 5MB سے کم ہونا چاہیے" : "Image size must be less than 5MB");
+      return;
+    }
+
+    setUploadingImage(true);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        // Resize canvas to max 320x320 for crisp, lightweight storage
+        const maxDim = 320;
+        let width = img.width;
+        let height = img.height;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/webp", 0.9);
+          setSchoolData((prev) => ({ ...prev, logo_url: dataUrl }));
+          toast.success(
+            isUrdu
+              ? "تصویر منتخب ہو گئی! محفوظ کرنے کے لیے نیچے 'محفوظ کریں' دبائیں"
+              : "Logo selected! Click 'Save Changes' below to update.",
+          );
+        }
+        setUploadingImage(false);
+      };
+      img.onerror = () => {
+        toast.error(isUrdu ? "تصویر لوڈ کرنے میں مسئلہ ہوا" : "Failed to load image file");
+        setUploadingImage(false);
+      };
+      img.src = event.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveLogo = () => {
+    setSchoolData((prev) => ({ ...prev, logo_url: "" }));
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    toast.info(isUrdu ? "لوگو ہٹا دیا گیا" : "Logo removed");
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -323,7 +391,7 @@ export default function SettingsPage() {
 
             <div className="mt-5 flex flex-col sm:flex-row items-center gap-6">
               {/* Logo Preview Avatar */}
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-[#f9fbf9] border-2 border-dashed border-[#d7e6dc] p-2 shadow-xs overflow-hidden">
+              <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-3xl bg-[#f9fbf9] border-2 border-dashed border-[#d7e6dc] p-2 shadow-xs overflow-hidden">
                 {schoolData.logo_url ? (
                   <img
                     src={schoolData.logo_url}
@@ -331,56 +399,59 @@ export default function SettingsPage() {
                     className="h-full w-full object-contain"
                   />
                 ) : (
-                  <span className="text-2xl font-black text-[#0c3a2b]">
+                  <span className="text-3xl font-black text-[#0c3a2b]">
                     {(schoolData.name || "School").slice(0, 2).toUpperCase()}
                   </span>
                 )}
               </div>
 
               <div className="flex-1 w-full space-y-3">
-                <div>
-                  <label className="text-xs font-bold text-[#10261c] flex items-center gap-1.5">
-                    <span>{isUrdu ? "لوگو کی تصویر کا URL" : "School Logo Image URL"}</span>
-                  </label>
-                  <input
-                    type="url"
-                    value={schoolData.logo_url}
-                    onChange={(e) => setSchoolData({ ...schoolData, logo_url: e.target.value })}
-                    placeholder="https://example.com/logo.png"
-                    className="mt-1.5 w-full rounded-xl border border-[#d7e6dc] bg-[#f9fbf9] p-2.5 text-xs font-mono text-[#10261c] transition focus:border-[#0c3a2b] focus:bg-white focus:outline-none"
-                  />
-                  <p className="text-[11px] text-[#5d7a6b] mt-1">
-                    {isUrdu
-                      ? "براہ راست PNG یا JPG امیج کا لنک درج کریں (شفاف بیک گراؤنڈ بہتر ہے)"
-                      : "Paste a direct PNG/JPG image link (transparent background recommended)"}
-                  </p>
-                </div>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleImageFileChange}
+                  accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml"
+                  className="hidden"
+                />
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div>
-                    <label className="text-xs font-bold text-[#10261c] flex items-center gap-1.5">
-                      <Palette className="h-3.5 w-3.5 text-[#1f7a45]" />
-                      <span>{isUrdu ? "تھیم کا رنگ" : "Theme Color"}</span>
-                    </label>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <input
-                        type="color"
-                        value={schoolData.theme_color}
-                        onChange={(e) => setSchoolData({ ...schoolData, theme_color: e.target.value })}
-                        className="h-8 w-10 cursor-pointer rounded-lg border border-[#d7e6dc] p-0.5"
-                      />
-                      <span className="text-xs font-mono font-semibold text-[#5d7a6b]">
-                        {schoolData.theme_color}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 sm:pt-0">
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
-                      Code: {schoolData.code}
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingImage}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#0c3a2b] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#1f7a45] cursor-pointer disabled:opacity-50"
+                  >
+                    <Upload className="h-4 w-4" />
+                    <span>
+                      {uploadingImage
+                        ? (isUrdu ? "پروسیس ہو رہا ہے..." : "Processing...")
+                        : schoolData.logo_url
+                        ? (isUrdu ? "لوگو تبدیل کریں" : "Change Logo Image")
+                        : (isUrdu ? "لوگو اپ لوڈ کریں" : "Upload Logo Image")}
                     </span>
-                  </div>
+                  </button>
+
+                  {schoolData.logo_url && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveLogo}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>{isUrdu ? "لوگو ہٹائیں" : "Remove"}</span>
+                    </button>
+                  )}
+
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
+                    Code: {schoolData.code}
+                  </span>
                 </div>
+
+                <p className="text-[11px] text-[#5d7a6b]">
+                  {isUrdu
+                    ? "PNG, JPG, SVG یا WebP فائل اپ لوڈ کریں (زیادہ سے زیادہ 5MB)۔ شفاف پس منظر (transparent background) کی تصویر سب سے بہترین نظر آئے گی۔"
+                    : "Upload PNG, JPG, SVG, or WebP file directly from your device (max 5MB). Transparent background images look best."}
+                </p>
               </div>
             </div>
           </div>
