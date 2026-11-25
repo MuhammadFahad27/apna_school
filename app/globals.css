@@ -37,24 +37,24 @@
 }
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f4f7f4;
+  --foreground: #10261c;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #10261c;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0f172a;
+  --popover-foreground: #10261c;
+  --primary: #0c3a2b;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f8fafc;
-  --accent-foreground: #0f172a;
-  --destructive: #dc2626;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #0f172a;
+  --secondary: #e7f5ec;
+  --secondary-foreground: #0c3a2b;
+  --muted: #eef4f0;
+  --muted-foreground: #5d7a6b;
+  --accent: #e7f5ec;
+  --accent-foreground: #0c3a2b;
+  --destructive: #b42318;
+  --border: #d7e6dc;
+  --input: #d7e6dc;
+  --ring: #1f7a45;
   --radius: 0.75rem;
 }
 
@@ -95,7 +95,18 @@ html[dir="rtl"] h2 {
   line-height: 1.8;
 }
 
-/* Hide scrollbar while keeping scroll functionality */
+/* Hide scrollbar while keeping smooth scroll functionality */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

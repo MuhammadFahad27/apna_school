@@ -1,322 +1,253 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import {
   LayoutDashboard,
-  Building2,
+  GraduationCap,
   Users,
-  LifeBuoy,
-  BarChart3,
+  UserCheck,
+  BookOpen,
+  BookMarked,
+  Banknote,
+  Receipt,
+  CreditCard,
+  Ticket,
   Settings,
-  LogOut,
   Menu,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { type AuthUser, isTokenExpired, redirectToLogin } from "@/lib/api";
+import { authService } from "@/services/auth.service";
+import { LogoMark } from "@/components/LogoMark";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { useTranslation } from "@/lib/i18n";
-import { LanguageToggle } from "./LanguageToggle";
-import type { AuthUser } from "@/lib/api";
+
+const navLinks = [
+  { href: "/dashboard", key: "overview", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/students", key: "students", label: "Students", icon: GraduationCap },
+  { href: "/dashboard/teachers", key: "teachers", label: "Teachers", icon: Users },
+  { href: "/dashboard/staff", key: "staff", label: "Staff", icon: UserCheck },
+  { href: "/dashboard/classes", key: "classes", label: "Classes", icon: BookOpen },
+  { href: "/dashboard/subjects", key: "subjects", label: "Subjects", icon: BookMarked },
+  { href: "/dashboard/fees", key: "fees", label: "Fees", icon: CreditCard },
+  { href: "/dashboard/fee-vouchers", key: "fee_vouchers", label: "Fee Vouchers", icon: Ticket },
+  { href: "/dashboard/payroll", key: "payroll", label: "Payroll", icon: Banknote },
+  { href: "/dashboard/expenses", key: "expenses", label: "Expenses", icon: Receipt },
+  { href: "/dashboard/settings", key: "settings", label: "Settings", icon: Settings },
+];
 
 export function DashboardShell({
   children,
-  role,
   user,
 }: {
   children: React.ReactNode;
-  role?: "admin" | "farm_owner";
   user?: AuthUser | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
-    if (user) return user;
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("farm_dost_user");
-        return stored ? JSON.parse(stored) : null;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  });
   const { t, isUrdu } = useTranslation();
-
-  const userRole = currentUser?.role || role;
-  const isAdminRoute = pathname.startsWith("/dashboard/farms");
-  const isUnauthorized = isAdminRoute && currentUser?.role !== "admin";
+  const [open, setOpen] = useState(false);
+  const [isReady, setIsReady] = useState(false);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
-    if (user) {
-      setCurrentUser(user);
-      if (isAdminRoute && user.role !== "admin") {
-        router.replace("/dashboard");
-      }
-      return;
-    }
     try {
-      const token = localStorage.getItem("farm_dost_token");
-      if (!token) {
-        router.replace("/login");
+      const token = localStorage.getItem("school_token");
+      if (!token || isTokenExpired(token)) {
+        setIsReady(false);
+        redirectToLogin(Boolean(token));
         return;
       }
-      const stored = localStorage.getItem("farm_dost_user");
-      if (stored) {
-        const parsed: AuthUser = JSON.parse(stored);
-        setCurrentUser(parsed);
-        if (isAdminRoute && parsed.role !== "admin") {
-          router.replace("/dashboard");
-        }
-      } else if (isAdminRoute) {
-        router.replace("/dashboard");
+      if (user) {
+        setCurrentUser(user);
+      } else {
+        const stored = localStorage.getItem("school_user");
+        if (stored) setCurrentUser(JSON.parse(stored));
       }
+      setIsReady(true);
     } catch {
-      if (isAdminRoute) {
-        router.replace("/dashboard");
-      }
+      setIsReady(false);
+      redirectToLogin(false);
     }
-  }, [user, router, isAdminRoute]);
+  }, [user, router]);
 
-  const links =
-    (currentUser?.role || role) === "admin"
-      ? [
-          {
-            href: "/dashboard",
-            label: t("dashboard.navDashboard", "Dashboard Overview"),
-            icon: LayoutDashboard,
-          },
-          {
-            href: "/dashboard/reports",
-            label: t("dashboard.navReports", "Reports & Analytics"),
-            icon: BarChart3,
-          },
-          {
-            href: "/dashboard/farms",
-            label: t("dashboard.navFarms", "Dairy Farms"),
-            icon: Building2,
-          },
-          {
-            href: "/dashboard/employees",
-            label: t("dashboard.navEmployees", "Staff & Employees"),
-            icon: Users,
-          },
-          {
-            href: "/dashboard/support",
-            label: t("dashboard.navSupport", "Support Requests"),
-            icon: LifeBuoy,
-          },
-          {
-            href: "/dashboard/settings",
-            label: t("dashboard.navSettings", "Farm Settings"),
-            icon: Settings,
-          },
-        ]
-      : (currentUser?.role || role) === "farm_owner"
-      ? [
-          {
-            href: "/dashboard",
-            label: t("dashboard.navDashboard", "Farm Workspace"),
-            icon: LayoutDashboard,
-          },
-          {
-            href: "/dashboard/reports",
-            label: t("dashboard.navReports", "Reports & Analytics"),
-            icon: BarChart3,
-          },
-          {
-            href: "/dashboard/employees",
-            label: t("dashboard.navEmployees", "Staff & Employees"),
-            icon: Users,
-          },
-          {
-            href: "/dashboard/support",
-            label: t("dashboard.navSupport", "Support Requests"),
-            icon: LifeBuoy,
-          },
-          {
-            href: "/dashboard/settings",
-            label: t("dashboard.navSettings", "Farm Settings"),
-            icon: Settings,
-          },
-        ]
-      : [
-          {
-            href: "/dashboard",
-            label: t("dashboard.navDashboard", "Farm Workspace"),
-            icon: LayoutDashboard,
-          },
-        ];
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   const logout = () => {
-    localStorage.removeItem("farm_dost_token");
-    localStorage.removeItem("farm_dost_user");
+    authService.logout();
     router.replace("/login");
   };
 
-  const displayEmail = currentUser?.email || currentUser?.phone || "admin@farmdost.com";
-  const initials = (currentUser?.name?.[0] || displayEmail[0] || "U").toUpperCase();
-  const currentRole = currentUser?.role || role;
-  const roleName =
-    currentRole === "admin"
-      ? "System Admin"
-      : currentRole === "farm_owner"
-      ? "Farm Owner"
-      : currentRole === "manager"
-      ? "Farm Manager"
-      : "Farm Worker";
+  const rawName = (currentUser?.name || "Sir Haroon")
+    .replace(/\s*[\(\[]?\s*principal\s*[\)\]]?/gi, "")
+    .trim();
+  const displayName = rawName || "Sir Haroon";
+
+  // Name ka first word profile circle me
+  const firstWord = displayName.split(/\s+/)[0] || "Sir";
+
+  const sidebar = (
+    <div className="flex h-full flex-col bg-[#0c3a2b] text-white">
+      <div className="flex items-center gap-3 px-5 pb-3 pt-6">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white p-1.5 shadow-sm ring-2 ring-white/20 overflow-hidden">
+          {currentUser?.school?.logo_url ? (
+            <img
+              src={currentUser.school.logo_url}
+              alt={currentUser.school.name}
+              className="h-full w-full object-contain"
+            />
+          ) : (
+            <span className="text-sm font-black text-[#0c3a2b]">
+              {(currentUser?.school?.name || "School").slice(0, 2).toUpperCase()}
+            </span>
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-extrabold tracking-tight text-white leading-tight">
+            {currentUser?.school?.name || "School Portal"}
+          </p>
+          <p className="text-[11px] font-semibold text-[#b7f0cf] leading-tight">
+            {currentUser?.school?.code || (isUrdu ? "انتظامی پورٹل" : "Management Portal")}
+          </p>
+        </div>
+      </div>
+
+      <nav className="no-scrollbar mt-2 flex-1 space-y-1 overflow-y-auto px-3">
+        {navLinks.map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === "/dashboard"
+              ? pathname === "/dashboard"
+              : pathname.startsWith(item.href);
+
+          const itemLabel = t(`dashboard.nav.${item.key}`, item.label);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`group relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition cursor-pointer ${
+                active
+                  ? "bg-white/15 text-white shadow-xs"
+                  : "text-white/75 hover:bg-white/8 hover:text-white"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="dash-nav"
+                  className="absolute inset-0 rounded-2xl bg-white/12"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <Icon className={`relative h-4 w-4 ${active ? "text-[#b7f0cf]" : "text-white/45 group-hover:text-white/80"}`} />
+              <span className="relative font-medium">{itemLabel}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Sidebar Profile Card with First Word Avatar */}
+      <div className="m-3 rounded-2xl bg-white/8 p-3">
+        <div className="flex items-center gap-3">
+          <div
+            title={displayName}
+            className="flex h-10 min-w-10 px-2 shrink-0 items-center justify-center rounded-full bg-[#1f7a45] text-xs font-black uppercase text-white shadow-xs ring-2 ring-white/15 tracking-tight overflow-hidden text-center"
+          >
+            {firstWord}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-white leading-tight">
+              {displayName}
+            </p>
+            <p className="truncate text-xs text-[#b7f0cf] font-medium mt-0.5">
+              {currentUser?.role === "admin"
+                ? (isUrdu ? "پرنسپل" : "Principal")
+                : currentUser?.role || (isUrdu ? "پرنسپل" : "Principal")}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (!isReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f3f7f4]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0c3a2b] border-t-transparent" />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      {/* Mobile menu button */}
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="fixed right-4 top-4 z-40 rounded-lg bg-slate-900 border border-slate-800 p-2 text-white shadow-md lg:hidden"
-        aria-label="Toggle navigation"
-      >
-        {open ? <X size={18} /> : <Menu size={18} />}
-      </button>
+    <div className={`min-h-screen bg-[#f3f7f4] text-[#10261c] ${isUrdu ? "font-urdu" : ""}`} dir={isUrdu ? "rtl" : "ltr"}>
+      <aside className={`fixed inset-y-0 ${isUrdu ? "end-0" : "start-0"} z-40 hidden w-[260px] lg:block`}>{sidebar}</aside>
 
-      {/* Sidebar Backdrop for Mobile */}
-      {open && (
-        <div
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-20 bg-slate-950/70 backdrop-blur-xs lg:hidden"
-        />
-      )}
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.button
+              type="button"
+              aria-label="Close menu"
+              className="fixed inset-0 z-40 bg-[#10261c]/40 lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+            />
+            <motion.aside
+              className={`fixed inset-y-0 ${isUrdu ? "end-0" : "start-0"} z-50 w-[260px] lg:hidden`}
+              initial={{ x: isUrdu ? 280 : -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: isUrdu ? 280 : -280 }}
+              transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            >
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className={`absolute ${isUrdu ? "start-3" : "end-3"} top-4 z-10 rounded-full bg-white/10 p-2 text-white cursor-pointer`}
+                aria-label="Close menu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              {sidebar}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
-      {/* Sidebar with Dark Theme */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-30 flex w-68 flex-col justify-between border-r border-slate-800 bg-slate-950 p-5 transition-transform duration-200 ease-in-out lg:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        {/* Top Area: Logo + Nav */}
-        <div>
-          {/* Brand Header */}
-          <Link
-            href="/dashboard"
-            onClick={() => setOpen(false)}
-            className="mb-8 flex items-center gap-2.5 focus:outline-none"
-          >
-            <div className="relative h-9 w-9 overflow-hidden rounded-lg bg-slate-900 border border-slate-800 shadow-2xs">
-              <Image
-                src="/logo/main_logo.jpg"
-                alt="Farm Dost"
-                fill
-                sizes="36px"
-                className="object-cover"
-                priority
-              />
-            </div>
-            <div>
-              <span className="block text-sm font-semibold tracking-tight text-white">
-                {isUrdu ? t("brand.nameUrdu") : t("brand.name")}
-              </span>
-              <span className="block text-[10px] font-medium text-slate-400 tracking-wider uppercase">
-                {roleName}
-              </span>
-            </div>
-          </Link>
-
-          {/* Navigation Links */}
-          <nav className="space-y-1.5">
-            {links.map((link) => {
-              const Icon = link.icon;
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium transition-all ${
-                    isActive
-                      ? "bg-slate-800 text-white border border-slate-700/60 shadow-xs font-semibold"
-                      : "text-slate-400 hover:bg-slate-900 hover:text-white"
-                  }`}
-                >
-                  <Icon size={16} />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Bottom Area: Red Sign Out Button */}
-        <div className="pt-4 border-t border-slate-800/80">
+      <div className={isUrdu ? "lg:pe-[260px]" : "lg:ps-[260px]"}>
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-[#d7e6dc] bg-[#f3f7f4]/95 px-4 py-3 backdrop-blur-md sm:px-6">
           <button
             type="button"
-            onClick={logout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-all hover:bg-red-700 active:scale-[0.98] cursor-pointer"
+            onClick={() => setOpen(true)}
+            className="shrink-0 rounded-xl border border-[#d7e6dc] bg-white p-2 text-[#0c3a2b] lg:hidden cursor-pointer"
+            aria-label="Open menu"
           >
-            <LogOut size={16} className="text-white" />
-            <span>{t("dashboard.signOut", "Sign Out")}</span>
+            <Menu className="h-4 w-4" />
           </button>
-        </div>
-      </aside>
 
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col lg:ml-68">
-        {/* Sticky Top Header with Dark Theme */}
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-slate-800 bg-slate-950/95 px-6 backdrop-blur-md lg:px-10">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <span className="font-medium text-slate-500">Portal</span>
-            <span>/</span>
-            <span className="font-semibold text-white">
-              {pathname === "/dashboard/farms"
-                ? t("dashboard.navFarms", "Dairy Farms")
-                : pathname.startsWith("/dashboard/employees")
-                ? t("dashboard.navEmployees", "Staff & Employees")
-                : pathname.startsWith("/dashboard/reports")
-                ? t("dashboard.navReports", "Reports & Analytics")
-                : pathname.startsWith("/dashboard/support")
-                ? t("dashboard.navSupport", "Support Requests")
-                : pathname.startsWith("/dashboard/settings")
-                ? t("dashboard.navSettings", "Farm Settings")
-                : t("dashboard.navDashboard", "Dashboard Overview")}
-            </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-[#0c3a2b] leading-tight truncate">
+              {currentUser?.school?.name || (isUrdu ? "اپنا اسکول" : "Apna School")}
+            </h1>
+            <p className="text-xs text-[#10261c]/65 mt-0.5 font-normal truncate">
+              {currentUser?.school?.address || (isUrdu ? "اپنا اسکول" : "Apna School")}
+            </p>
           </div>
 
-          {/* Top Actions: Language Switcher + Top Profile Circle */}
-          <div className="flex items-center gap-3">
-            <LanguageToggle theme="dark" />
-
-            {/* Profile Avatar & Email in Top Bar */}
-            <div className="flex items-center gap-2.5 border-l border-slate-800 pl-3">
-              <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-white shadow-2xs">
-                {initials}
-                <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-1.5 ring-slate-950" />
-              </div>
-              <div className="hidden sm:block text-left">
-                <span className="block text-xs font-medium text-white leading-tight">
-                  {roleName}
-                </span>
-                <span className="block text-[10px] text-slate-400 leading-tight truncate max-w-[150px]">
-                  {displayEmail}
-                </span>
-              </div>
-            </div>
+          {/* Localization Toggle Button */}
+          <div className="shrink-0">
+            <LanguageToggle theme="light" />
           </div>
         </header>
 
-        {/* Content Body */}
-        <main className="flex-1 p-5 sm:p-7 lg:p-10">
-          <div className="mx-auto max-w-7xl">
-            {isUnauthorized ? (
-              <div className="flex h-64 items-center justify-center">
-                <div className="flex items-center gap-2 text-slate-500 text-xs">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
-                  <span>Redirecting to workspace...</span>
-                </div>
-              </div>
-            ) : (
-              children
-            )}
-          </div>
+        <main className="px-4 py-6 sm:px-6 sm:py-8">
+          <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

@@ -40,7 +40,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   // Load initial preference from localStorage if available
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("farm_dost_lang") as Language;
+      const saved = localStorage.getItem("school_lang") as Language;
       if (saved === "en" || saved === "ur") {
         setLanguageState(saved);
       }
@@ -67,7 +67,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     startTransition(() => {
       setLanguageState(lang);
       try {
-        localStorage.setItem("farm_dost_lang", lang);
+        localStorage.setItem("school_lang", lang);
       } catch {
         // ignore
       }

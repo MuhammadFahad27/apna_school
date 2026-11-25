@@ -16,30 +16,25 @@ export function LanguageToggle({ className = "", theme = "dark" }: LanguageToggl
   if (isDark) {
     return (
       <div
-        className={`inline-flex items-center p-1 rounded-full border border-slate-700 bg-slate-900/90 shadow-inner text-xs font-semibold ${className}`}
+        className={`inline-flex items-center rounded-full border border-slate-700 bg-slate-900/90 p-1 text-xs font-semibold shadow-inner ${className}`}
       >
         <button
           type="button"
           onClick={() => setLanguage("en")}
           aria-label="Switch to English"
-          className={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-            !isUrdu
-              ? "bg-white text-slate-950 shadow-xs font-bold"
-              : "text-slate-400 hover:text-white"
+          className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 transition-all ${
+            !isUrdu ? "bg-white font-bold text-slate-950 shadow-xs" : "text-slate-400 hover:text-white"
           }`}
         >
-          <Globe className="w-3.5 h-3.5" />
+          <Globe className="h-3.5 w-3.5" />
           <span>English</span>
         </button>
-
         <button
           type="button"
           onClick={() => setLanguage("ur")}
           aria-label="اردو میں تبدیل کریں"
-          className={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-            isUrdu
-              ? "bg-white text-slate-950 shadow-xs font-bold"
-              : "text-slate-400 hover:text-white"
+          className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 transition-all ${
+            isUrdu ? "bg-white font-bold text-slate-950 shadow-xs" : "text-slate-400 hover:text-white"
           }`}
         >
           <span>اردو</span>
@@ -50,33 +45,29 @@ export function LanguageToggle({ className = "", theme = "dark" }: LanguageToggl
 
   return (
     <div
-      className={`inline-flex items-center p-1 rounded-full border border-slate-200 bg-white shadow-xs text-xs font-semibold ${className}`}
+      className={`inline-flex h-9 items-center rounded-full border border-[#cfe0d6] bg-white p-1 text-xs font-semibold ${className}`}
     >
       <button
         type="button"
         onClick={() => setLanguage("en")}
         aria-label="Switch to English"
-        className={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-          !isUrdu
-            ? "bg-slate-900 text-white shadow-xs font-bold"
-            : "text-slate-600 hover:text-slate-950"
+        className={`inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 transition-all sm:px-3 ${
+          !isUrdu ? "bg-[#0c3a2b] text-white" : "text-[#3d5c4c] hover:text-[#0c3a2b]"
         }`}
       >
-        <Globe className="w-3.5 h-3.5" />
-        <span>English</span>
+        <Globe className="me-1 hidden h-3.5 w-3.5 sm:block" />
+        <span className="sm:hidden">EN</span>
+        <span className="hidden sm:inline">English</span>
       </button>
-
       <button
         type="button"
         onClick={() => setLanguage("ur")}
         aria-label="اردو میں تبدیل کریں"
-        className={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
-          isUrdu
-            ? "bg-slate-900 text-white shadow-xs font-bold"
-            : "text-slate-600 hover:text-slate-950"
+        className={`inline-flex h-7 cursor-pointer items-center rounded-full px-2.5 transition-all sm:px-3 ${
+          isUrdu ? "bg-[#0c3a2b] text-white" : "text-[#3d5c4c] hover:text-[#0c3a2b]"
         }`}
       >
-        <span>اردو</span>
+        اردو
       </button>
     </div>
   );

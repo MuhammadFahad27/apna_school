@@ -1,15 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Noto_Sans_Arabic } from "next/font/google";
+import { DM_Sans, Fraunces, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { QueryProvider } from "@/components/QueryProvider";
-import { GlobalLoaderProvider } from "@/components/GlobalLoader";
 
 const dmSans = DM_Sans({
   variable: "--font-portal",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  variable: "--font-display",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -21,22 +26,21 @@ const notoSansArabic = Noto_Sans_Arabic({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#0c3a2b",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "Farm Dost | Smart Dairy Farm Management Portal",
-  description:
-    "Complete dairy farm OS for milk tracking, animal herd health, staff payroll & advances, and daily farm expenses.",
+  title: "Apna School",
+  description: "Apna School",
   icons: {
     icon: [
-      { url: "/logo/main_logo.jpg", type: "image/jpeg" },
+      { url: "/favicon.png", type: "image/png" },
       { url: "/favicon.ico" },
     ],
-    shortcut: "/logo/main_logo.jpg",
-    apple: "/logo/main_logo.jpg",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
   },
 };
 
@@ -48,15 +52,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${notoSansArabic.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${fraunces.variable} ${notoSansArabic.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-[#f8fafc] text-slate-800 font-sans selection:bg-slate-200 selection:text-slate-900">
-        <Toaster position="top-right" richColors closeButton />
+      <body className="min-h-full flex flex-col bg-[#f4f7f4] text-[#10261c] font-sans selection:bg-[#d7efe2] selection:text-[#0c3a2b]">
+        <Toaster position="bottom-right" richColors closeButton />
         <QueryProvider>
-          <I18nProvider>
-            <GlobalLoaderProvider>{children}</GlobalLoaderProvider>
-          </I18nProvider>
+          <I18nProvider>{children}</I18nProvider>
         </QueryProvider>
       </body>
     </html>

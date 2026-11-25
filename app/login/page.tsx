@@ -1,258 +1,302 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { authService } from "@/services/auth.service";
+import { clearAuthSession, isTokenExpired } from "@/lib/api";
 import { useTranslation } from "@/lib/i18n";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { authService } from "@/services/auth.service";
+import { LogoMark } from "@/components/LogoMark";
 import { toast } from "sonner";
+
+const SLIDES = [1, 2, 3] as const;
+
+function Poster({ isUrdu }: { isUrdu: boolean }) {
+  const { t } = useTranslation();
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduce) return;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % SLIDES.length);
+    }, 3400);
+    return () => window.clearInterval(id);
+  }, [reduce]);
+
+  const slide = SLIDES[index];
+
+  return (
+    <div className="max-w-xl">
+      <div className="min-h-[9.5rem] sm:min-h-[11rem]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={slide}
+            initial={reduce ? false : { opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -20 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9ed9b6]">
+              {t(`auth.login.slide${slide}Kicker`)}
+            </p>
+            <h2
+              className={`mt-3 text-[2.4rem] leading-[1.05] text-white sm:text-6xl ${
+                isUrdu ? "" : "font-[family-name:var(--font-display)]"
+              }`}
+            >
+              {t(`auth.login.slide${slide}Title`)}
+            </h2>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <motion.div
+        key={`rule-${slide}`}
+        className="mt-2 h-px w-24 bg-[#3dce86]"
+        initial={reduce ? false : { scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        style={{ transformOrigin: isUrdu ? "right" : "left" }}
+      />
+      <div className="mt-6 flex gap-2">
+        {SLIDES.map((item, itemIndex) => (
+          <span
+            key={item}
+            className={`h-1.5 rounded-full transition-all duration-500 ${
+              itemIndex === index ? "w-6 bg-[#3dce86]" : "w-1.5 bg-white/30"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
   const { t, isUrdu } = useTranslation();
-  const [identifier, setIdentifier] = useState("admin@farmdost.com");
-  const [password, setPassword] = useState("password123");
+
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [backendStatus, setBackendStatus] = useState<
-    "idle" | "checking" | "success" | "error"
-  >("idle");
-  const [backendMessage, setBackendMessage] = useState("");
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   useEffect(() => {
     try {
-      const token = localStorage.getItem("farm_dost_token");
-      if (token) {
-        router.replace("/dashboard");
+      const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+      const isExpired = searchParams?.get("expired") === "1";
+
+      const token = localStorage.getItem("school_token");
+      const userStr = localStorage.getItem("school_user");
+      if (token && !isTokenExpired(token) && userStr) {
+        const user = JSON.parse(userStr);
+        if (user.role === "super_admin") {
+          window.location.href = "/super-admin";
+        } else {
+          window.location.href = "/dashboard";
+        }
         return;
+      }
+
+      // If token exists but is expired, ensure full cleanup
+      if (token && isTokenExpired(token)) {
+        clearAuthSession();
+      }
+
+      if (isExpired) {
+        toast.error(
+          isUrdu
+            ? "آپ کا سیشن ختم ہو چکا ہے۔ براہ کرم دوبارہ سائن ان کریں۔"
+            : "Your session has expired. Please sign in again."
+        );
+      }
+
+      // Clean up any lingering query params like ?expired=1 or ?redirect=...
+      if (typeof window !== "undefined" && window.location.search) {
+        window.history.replaceState({}, "", "/login");
       }
     } catch {
       // ignore
     }
     setIsCheckingAuth(false);
-  }, [router]);
+  }, [isUrdu]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
 
     try {
-      const result = await authService.login(identifier, password);
-      localStorage.setItem("farm_dost_token", result.accessToken);
-      localStorage.setItem("farm_dost_user", JSON.stringify(result.user));
+      const res = await authService.login(identifier, password);
       toast.success(isUrdu ? "کامیابی سے سائن ان ہو گیا!" : "Signed in successfully!");
-      router.replace("/dashboard");
+      if (res.user?.role === "super_admin") {
+        window.location.href = "/super-admin";
+      } else {
+        window.location.href = "/dashboard";
+      }
     } catch (error) {
       setIsLoading(false);
-      const errorMsg =
-        error instanceof Error ? error.message : "Invalid email or password.";
+      const errorMsg = error instanceof Error ? error.message : "Invalid credentials.";
       toast.error(errorMsg, {
         description: isUrdu
-          ? "براہ کرم اپنا ای میل اور پاس ورڈ دوبارہ چیک کریں۔"
-          : "Please verify your credentials and try again.",
+          ? "براہ کرم اپنا ای میل یا پاس ورڈ دوبارہ چیک کریں۔"
+          : "Please check your login credentials and try again.",
       });
-    }
-  };
-
-  const checkBackendConnection = async () => {
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-
-    if (!backendUrl) {
-      setBackendStatus("error");
-      const msg = t("auth.login.backendNotConfigured");
-      setBackendMessage(msg);
-      toast.error(msg);
-      return;
-    }
-
-    setBackendStatus("checking");
-    setBackendMessage("");
-
-    try {
-      const response = await fetch(`${backendUrl}/health`, {
-        method: "GET",
-        headers: { Accept: "application/json" },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Backend returned HTTP ${response.status}`);
-      }
-
-      setBackendStatus("success");
-      const msg = t("auth.login.backendSuccess");
-      setBackendMessage(msg);
-      toast.success(msg);
-    } catch (error) {
-      setBackendStatus("error");
-      const msg = error instanceof Error ? error.message : t("auth.login.backendFailed");
-      setBackendMessage(msg);
-      toast.error(msg);
     }
   };
 
   if (isCheckingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
-        <div className="flex items-center gap-2">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
-          <span>{t("dashboard.loading", "Checking session...")}</span>
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f7f4] text-sm text-[#3d5c4c]">
+        <div className="flex items-center gap-2.5">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#0c3a2b] border-t-transparent" />
+          <span>{isUrdu ? "سیشن چیک کیا جا رہا ہے..." : "Checking session..."}</span>
         </div>
       </div>
     );
   }
 
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="grid h-screen grid-cols-1 overflow-hidden bg-[#f8fafc] lg:grid-cols-2"
-    >
-      <div className="order-2 flex min-h-0 flex-col justify-between px-6 py-7 sm:px-10 lg:order-2 lg:px-14 xl:px-18">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="relative h-9 w-9 overflow-hidden rounded-lg bg-slate-900 border border-slate-800 shadow-2xs">
-              <Image src="/logo/main_logo.jpg" alt="Farm Dost" fill sizes="36px" className="object-cover" priority />
-            </div>
-            <span className="text-base font-medium tracking-tight text-slate-900">
-              {isUrdu ? t("brand.nameUrdu") : t("brand.name")}
-            </span>
+    <div className="min-h-screen bg-[#f7faf8] lg:grid lg:grid-cols-2">
+      <section className="relative flex min-h-[300px] flex-col justify-between overflow-hidden bg-[#0c3a2b] px-6 py-8 text-white sm:px-10 lg:min-h-screen lg:px-14 lg:py-12">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-24 top-[-10%] h-[420px] w-[420px] rounded-full border border-white/10"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 bottom-[-8%] h-[280px] w-[280px] rounded-full border border-white/10"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-16 top-24 h-3 w-3 rounded-full bg-[#3dce86]"
+        />
+
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white p-1.5 shadow-md">
+            <img src="/logo/logo.png" alt="Apna School" className="h-full w-full object-contain" />
+          </div>
+          <span className="text-xl font-black tracking-tight text-white">
+            Apna School
+          </span>
+        </div>
+
+        <div className="relative flex flex-1 items-center py-8 lg:py-0">
+          <Poster isUrdu={isUrdu} />
+        </div>
+
+        <address className="relative not-italic text-sm leading-relaxed text-white/75">
+          <span className="block">{t("contact.addressLine1")}</span>
+          <span className="block">{t("contact.addressLine2")}</span>
+          <span className="block">{t("contact.addressLine3")}</span>
+        </address>
+      </section>
+
+      <section className="flex min-h-[calc(100vh-300px)] flex-col lg:min-h-screen">
+        <div className="flex items-center justify-between px-5 py-5 sm:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#3d5c4c] transition hover:text-[#0c3a2b]"
+          >
+            <ArrowLeft className={`h-4 w-4 ${isUrdu ? "rotate-180" : ""}`} />
+            <span>{t("auth.login.backToHome")}</span>
           </Link>
           <LanguageToggle theme="light" />
         </div>
 
-        <div className="mx-auto w-full max-w-[400px] py-6">
-          <div className="mb-7">
-            <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-slate-900">
-              {t("auth.login.title")}
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-500 font-normal">
-              {t("auth.login.subtitle")}
-            </p>
-            <button
-              type="button"
-              onClick={checkBackendConnection}
-              disabled={backendStatus === "checking"}
-              className="mt-4 text-xs font-medium text-slate-600 underline underline-offset-4 transition hover:text-slate-900 disabled:opacity-60"
-            >
-              {backendStatus === "checking"
-                ? t("auth.login.backendChecking")
-                : t("auth.login.backendCheck")}
-            </button>
-            {backendMessage && (
-              <p
-                role="status"
-                className={`mt-2 text-xs ${
-                  backendStatus === "success"
-                    ? "text-emerald-600"
-                    : "text-red-600"
-                }`}
-              >
-                {backendMessage}
-              </p>
-            )}
-          </div>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-1 items-center justify-center px-5 pb-12 sm:px-8"
+        >
+          <div className="w-full max-w-[400px]">
+            <div className="mb-6 flex justify-center">
+              <img
+                src="/logo/logo.png"
+                alt="Apna School"
+                className="h-24 w-auto max-w-[240px] object-contain"
+              />
+            </div>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-normal text-slate-600">
+                <label htmlFor="identifier" className="mb-1.5 block text-sm font-medium text-[#10261c]">
                   {t("auth.login.emailLabel")}
                 </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 rtl:left-auto rtl:right-3" />
-                  <input
-                    type="text"
-                    required
-                    value={identifier}
-                    onChange={(event) => setIdentifier(event.target.value)}
-                    placeholder={t("auth.login.emailPlaceholder")}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs text-slate-900 outline-none transition focus:border-slate-800 focus:bg-white focus:ring-1 focus:ring-slate-200 rtl:pl-3 rtl:pr-9 font-normal"
-                  />
-                </div>
+                <input
+                  id="identifier"
+                  type="text"
+                  required
+                  autoComplete="username"
+                  value={identifier}
+                  onChange={(event) => setIdentifier(event.target.value)}
+                  placeholder={isUrdu ? "ای میل یا فون" : "Email or phone"}
+                  className="w-full rounded-2xl border border-[#d5e5db] bg-white px-4 py-3 text-sm text-[#10261c] outline-none transition placeholder:text-[#8aa396] focus:border-[#0c3a2b] focus:ring-4 focus:ring-[#0c3a2b]/10"
+                />
               </div>
+
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-normal text-slate-600">{t("auth.login.passwordLabel")}</label>
-                  <a href="#" className="text-xs font-normal text-slate-500 hover:text-slate-900">
-                    {t("auth.login.forgotPassword")}
-                  </a>
-                </div>
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[#10261c]">
+                  {t("auth.login.passwordLabel")}
+                </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 rtl:left-auto rtl:right-3" />
                   <input
+                    id="password"
                     type={showPassword ? "text" : "password"}
                     required
+                    autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder={t("auth.login.passwordPlaceholder")}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-9 text-xs text-slate-900 outline-none transition focus:border-slate-800 focus:bg-white focus:ring-1 focus:ring-slate-200 rtl:pl-9 rtl:pr-9 font-normal"
+                    placeholder="••••••••"
+                    className="w-full rounded-2xl border border-[#d5e5db] bg-white px-4 py-3 pe-11 text-sm text-[#10261c] outline-none transition placeholder:text-[#8aa396] focus:border-[#0c3a2b] focus:ring-4 focus:ring-[#0c3a2b]/10"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword((value) => !value)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 rtl:left-3 rtl:right-auto"
+                    onClick={() => setShowPassword((current) => !current)}
+                    className="absolute end-3 top-1/2 -translate-y-1/2 text-[#6d8a7c] hover:text-[#0c3a2b]"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-xs text-slate-600 font-normal">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(event) => setRememberMe(event.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-300 accent-slate-900 cursor-pointer"
-                />
-                {t("auth.login.rememberMe")}
-              </label>
+
+              <div className="flex items-center justify-between pt-1">
+                <label className="flex items-center gap-2 text-sm text-[#3d5c4c]">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(event) => setRememberMe(event.target.checked)}
+                    className="h-4 w-4 rounded border-[#d5e5db] accent-[#0c3a2b]"
+                  />
+                  <span>{t("auth.login.rememberMe")}</span>
+                </label>
+
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-bold text-[#0c3a2b] hover:underline"
+                >
+                  {isUrdu ? "پاس ورڈ بھول گئے؟" : "Forgot Password?"}
+                </Link>
+              </div>
+
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-medium text-white transition hover:bg-slate-800 disabled:opacity-70 cursor-pointer"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#0c3a2b] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#14553c] disabled:opacity-70"
               >
-                {isLoading ? t("auth.login.submittingBtn") : t("auth.login.submitBtn")}
-                {!isLoading && <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />}
+                <span>{isLoading ? t("auth.login.submittingBtn") : t("auth.login.submitBtn")}</span>
+                {!isLoading && <ArrowRight className={`h-4 w-4 ${isUrdu ? "rotate-180" : ""}`} />}
               </button>
             </form>
-          </section>
-
-        </div>
-        <div className="text-xs text-slate-400 font-normal text-center">
-          © 2026 Farm Dost Technologies
-        </div>
-      </div>
-
-      <div className="order-1 relative hidden min-h-screen overflow-hidden bg-slate-950 lg:order-1 lg:block">
-        <Image
-          src="/landing_page/image_1.jpg"
-          alt="Dairy farm"
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover opacity-25"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-900/50" />
-        <div className="absolute inset-x-12 bottom-14 max-w-lg text-white xl:inset-x-16 space-y-4">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 font-normal">
-            <ShieldCheck className="h-3.5 w-3.5 text-slate-300" />
-            {t("auth.login.quoteBadge")}
           </div>
-          <h2 className="text-3xl font-medium leading-snug tracking-tight xl:text-4xl">
-            {t("auth.login.quoteTitle")}
-          </h2>
-          <p className="text-sm leading-relaxed text-slate-400 font-normal">
-            {t("auth.login.quoteSubtitle")}
-          </p>
-        </div>
-      </div>
-    </motion.main>
+        </motion.div>
+      </section>
+    </div>
   );
 }
