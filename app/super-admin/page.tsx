@@ -329,11 +329,21 @@ export default function SuperAdminPage() {
                     <tr key={school.id} className="transition hover:bg-[#f3f7f4]/60">
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-black text-white text-xs shadow-2xs"
-                            style={{ backgroundColor: school.theme_color || "#0c3a2b" }}
-                          >
-                            {school.code.slice(0, 3)}
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white border border-[#d7e6dc] p-1 shadow-2xs overflow-hidden">
+                            {school.logo_url ? (
+                              <img
+                                src={school.logo_url}
+                                alt={school.name}
+                                className="h-full w-full object-contain"
+                              />
+                            ) : (
+                              <div
+                                className="flex h-full w-full items-center justify-center rounded-lg font-black text-white text-xs shadow-2xs"
+                                style={{ backgroundColor: "#0c3a2b" }}
+                              >
+                                {school.code.slice(0, 3)}
+                              </div>
+                            )}
                           </div>
                           <div>
                             <p className="font-extrabold text-[#10261c] text-sm leading-tight">
