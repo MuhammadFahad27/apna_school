@@ -18,6 +18,8 @@ import {
   AlertCircle,
   Sparkles,
   RefreshCw,
+  MoreVertical,
+  Ban,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ModernSelect } from "@/components/ModernSelect";
@@ -41,6 +43,14 @@ export default function SuperAdminPage() {
   // Modals state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingSchool, setEditingSchool] = useState<SchoolItem | null>(null);
+  const [activeActionMenu, setActiveActionMenu] = useState<string | null>(null);
+
+  // Close action menu on click outside
+  useEffect(() => {
+    const handleOutsideClick = () => setActiveActionMenu(null);
+    window.addEventListener("click", handleOutsideClick);
+    return () => window.removeEventListener("click", handleOutsideClick);
+  }, []);
   const [createdCredentials, setCreatedCredentials] = useState<{
     schoolName: string;
     loginUrl: string;
@@ -307,7 +317,7 @@ export default function SuperAdminPage() {
       </div>
 
       {/* 4. Schools Table */}
-      <div className="rounded-3xl border border-[#d7e6dc] bg-white shadow-xs overflow-hidden">
+      <div className="rounded-3xl border border-[#d7e6dc] bg-white shadow-xs">
         {loadingSchools ? (
           <div className="py-20 text-center">
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#0c3a2b] border-t-transparent" />
@@ -328,7 +338,7 @@ export default function SuperAdminPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto min-h-[280px] pb-14">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#d7e6dc] bg-[#f9fbf9] font-bold text-[#5d7a6b]">
                 <tr>
@@ -413,19 +423,76 @@ export default function SuperAdminPage() {
                       </td>
 
                       <td className="px-5 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="relative inline-block text-left">
                           <button
                             type="button"
-                            onClick={() => handleToggleStatus(school)}
-                            className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                              isActive
-                                ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
-                                : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                            }`}
-                            title={isActive ? "Suspend School" : "Activate School"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveActionMenu(activeActionMenu === school.id ? null : school.id);
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d7e6dc] bg-white text-[#5d7a6b] hover:bg-[#f3f7f4] hover:text-[#0c3a2b] transition cursor-pointer"
+                            title={isUrdu ? "ایکشنز" : "Actions"}
                           >
-                            {isActive ? (isUrdu ? "معطل کریں" : "Suspend") : (isUrdu ? "فعال کریں" : "Activate")}
+                            <MoreVertical className="h-4 w-4" />
                           </button>
+
+                          {activeActionMenu === school.id && (
+                            <div
+                              onClick={(e) => e.stopPropagation()}
+                              className={`absolute ${isUrdu ? "left-0" : "right-0"} mt-2 w-48 rounded-2xl border border-[#d7e6dc] bg-white p-1.5 shadow-xl z-30`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleToggleStatus(school);
+                                  setActiveActionMenu(null);
+                                }}
+                                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                                  isActive
+                                    ? "text-rose-700 hover:bg-rose-50"
+                                    : "text-emerald-700 hover:bg-emerald-50"
+                                }`}
+                              >
+                                {isActive ? (
+                                  <>
+                                    <Ban className="h-4 w-4 text-rose-600" />
+                                    <span>{isUrdu ? "اسکول معطل کریں" : "Suspend School"}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                                    <span>{isUrdu ? "اسکول فعال کریں" : "Activate School"}</span>
+                                  </>
+                                )}
+                              </button>
+
+                              <div className="my-1 border-t border-[#d7e6dc]/60" />
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  copyToClipboard(school.code);
+                                  setActiveActionMenu(null);
+                                }}
+                                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#10261c] hover:bg-[#f3f7f4] transition cursor-pointer"
+                              >
+                                <Copy className="h-4 w-4 text-[#5d7a6b]" />
+                                <span>{isUrdu ? "اسکول کوڈ کاپی کریں" : "Copy School Code"}</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  copyToClipboard(`${window.location.origin}/login`);
+                                  setActiveActionMenu(null);
+                                }}
+                                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#10261c] hover:bg-[#f3f7f4] transition cursor-pointer"
+                              >
+                                <ExternalLink className="h-4 w-4 text-[#5d7a6b]" />
+                                <span>{isUrdu ? "لاگ ان لنک کاپی کریں" : "Copy Login Link"}</span>
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </td>
                     </tr>
