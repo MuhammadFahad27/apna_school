@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ModernSelect } from "@/components/ModernSelect";
 import {
   useSuperAdminSchools,
   useSuperAdminStats,
@@ -254,17 +255,28 @@ export default function SuperAdminPage() {
           />
         </div>
 
-        <div className="flex w-full sm:w-auto items-center gap-2">
-          {/* Status Filter */}
-          <select
+        <div className="w-full sm:w-auto min-w-[190px]">
+          <ModernSelect
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-[#d7e6dc] bg-[#f9fbf9] px-3.5 py-2.5 text-xs font-semibold text-[#10261c] transition focus:border-[#0c3a2b] focus:bg-white focus:outline-none cursor-pointer"
-          >
-            <option value="all">{isUrdu ? "تمام اسٹیٹس" : "All Status"}</option>
-            <option value="active">{isUrdu ? "فعال (Active)" : "Active"}</option>
-            <option value="suspended">{isUrdu ? "معطل (Suspended)" : "Suspended"}</option>
-          </select>
+            onChange={(val) => {
+              setStatusFilter(val);
+              setPage(1);
+            }}
+            options={[
+              { value: "all", label: isUrdu ? "تمام اسٹیٹس" : "All Status" },
+              {
+                value: "active",
+                label: isUrdu ? "فعال (Active)" : "Active Schools",
+                badge: "Active",
+              },
+              {
+                value: "suspended",
+                label: isUrdu ? "معطل (Suspended)" : "Suspended",
+                badge: "Suspended",
+              },
+            ]}
+            size="md"
+          />
         </div>
       </div>
 
