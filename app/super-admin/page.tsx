@@ -17,6 +17,7 @@ import {
   X,
   AlertCircle,
   Sparkles,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ModernSelect } from "@/components/ModernSelect";
@@ -48,7 +49,12 @@ export default function SuperAdminPage() {
   } | null>(null);
 
   // Queries & Mutations
-  const { data: schoolsData, isLoading: loadingSchools } = useSuperAdminSchools({
+  const {
+    data: schoolsData,
+    isLoading: loadingSchools,
+    refetch: refetchSchools,
+    isFetching: fetchingSchools,
+  } = useSuperAdminSchools({
     search: search || undefined,
     status: statusFilter,
     plan: planFilter,
@@ -173,14 +179,26 @@ export default function SuperAdminPage() {
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenCreateModal}
-          className="inline-flex items-center gap-2 rounded-2xl bg-[#0c3a2b] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#15533e] transition cursor-pointer self-start sm:self-center"
-        >
-          <Plus className="h-4 w-4" />
-          <span>{isUrdu ? "نیا اسکول رجسٹر کریں" : "Register New School"}</span>
-        </button>
+        <div className="flex items-center gap-2.5 self-start sm:self-center">
+          <button
+            type="button"
+            onClick={() => refetchSchools()}
+            className="inline-flex items-center gap-2 rounded-2xl border border-[#d7e6dc] bg-white px-4 py-3 text-sm font-bold text-[#0c3a2b] shadow-xs hover:bg-[#f3f7f4] transition cursor-pointer"
+            title={isUrdu ? "اسکول لسٹ تازہ کریں" : "Refresh schools list"}
+          >
+            <RefreshCw className={`h-4 w-4 ${fetchingSchools ? "animate-spin text-[#1f7a45]" : ""}`} />
+            <span className="hidden sm:inline">{isUrdu ? "تازہ کریں" : "Refresh"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenCreateModal}
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#0c3a2b] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#15533e] transition cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>{isUrdu ? "نیا اسکول رجسٹر کریں" : "Register New School"}</span>
+          </button>
+        </div>
       </div>
 
       {/* 2. Platform KPI Cards */}

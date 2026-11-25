@@ -24,6 +24,9 @@ export function useSuperAdminSchools(
   return useQuery({
     queryKey: superAdminKeys.schools(params),
     queryFn: () => superAdminService.getSchools(params),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 5000,
   });
 }
 

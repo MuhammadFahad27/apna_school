@@ -133,8 +133,15 @@ export function DashboardShell({
     .trim();
   const displayName = rawName || "Sir Haroon";
 
-  // Name ka first word profile circle me
-  const firstWord = displayName.split(/\s+/)[0] || "Sir";
+  // Name ke initials (First letters of words, e.g. "Muhammad Fahad" => "MF")
+  const getInitials = (name: string): string => {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "U";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  };
+
+  const userInitials = getInitials(displayName);
 
   const sidebar = (
     <div className="flex h-full flex-col bg-[#0c3a2b] text-white">
@@ -196,14 +203,14 @@ export function DashboardShell({
         })}
       </nav>
 
-      {/* Sidebar Profile Card with First Word Avatar */}
+      {/* Sidebar Profile Card with User Initials Avatar */}
       <div className="m-3 rounded-2xl bg-white/8 p-3">
         <div className="flex items-center gap-3">
           <div
             title={displayName}
-            className="flex h-10 min-w-10 px-2 shrink-0 items-center justify-center rounded-full bg-[#1f7a45] text-xs font-black uppercase text-white shadow-xs ring-2 ring-white/15 tracking-tight overflow-hidden text-center"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1f7a45] text-xs font-black uppercase text-white shadow-xs ring-2 ring-white/15 tracking-wider overflow-hidden text-center"
           >
-            {firstWord}
+            {userInitials}
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-white leading-tight">
