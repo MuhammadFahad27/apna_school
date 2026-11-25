@@ -877,7 +877,7 @@ export type AuthUser = {
   } | null;
 };
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+const API_BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000").replace(/\/+$/, "");
 
 /**
  * Checks whether a given JWT string has expired based on its payload exp claim.
