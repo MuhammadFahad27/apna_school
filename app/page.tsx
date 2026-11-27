@@ -16,9 +16,19 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import confetti from "canvas-confetti";
 
 export default function SaaSMarketingLandingPage() {
   const { isUrdu } = useTranslation();
+
+  const triggerConfetti = () => {
+    confetti({
+      particleCount: 80,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ["#0c3a2b", "#10b981", "#3b82f6", "#f59e0b"],
+    });
+  };
 
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -123,6 +133,21 @@ export default function SaaSMarketingLandingPage() {
       {/* 2. Hero Section with Streaming Editorial Font Animation */}
       <section className="relative overflow-hidden px-4 pt-14 pb-20 sm:px-6 lg:pt-24 lg:pb-28">
         <div className="mx-auto max-w-5xl text-center">
+          <motion.button
+            type="button"
+            onClick={triggerConfetti}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-800 shadow-xs hover:bg-emerald-500/20 transition cursor-pointer mb-6"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+            <span>
+              {isUrdu
+                ? "✨ جدید ملٹی ٹیننٹ اسکول مینجمنٹ پورٹل — کلک کریں!"
+                : "✨ Next-Gen Multi-Tenant School Management — Click to Celebrate!"}
+            </span>
+          </motion.button>
+
           <motion.h1
             initial="hidden"
             animate="visible"
