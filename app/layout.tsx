@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { QueryProvider } from "@/components/QueryProvider";
+import { AiChatWidget } from "@/components/AiChatWidget";
 
 const dmSans = DM_Sans({
   variable: "--font-portal",
@@ -58,7 +59,10 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#f4f7f4] text-[#10261c] font-sans selection:bg-[#d7efe2] selection:text-[#0c3a2b]">
         <Toaster position="bottom-right" richColors closeButton />
         <QueryProvider>
-          <I18nProvider>{children}</I18nProvider>
+          <I18nProvider>
+            {children}
+            <AiChatWidget />
+          </I18nProvider>
         </QueryProvider>
       </body>
     </html>
