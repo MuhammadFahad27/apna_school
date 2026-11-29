@@ -1,8 +1,6 @@
 import { Suspense } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 
-export const dynamic = "force-dynamic";
-
 export default function DashboardLayout({
   children,
 }: {
