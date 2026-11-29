@@ -4,13 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { QueryProvider } from "@/components/QueryProvider";
-import dynamic from "next/dynamic";
-import { Suspense } from "react";
-
-const AiChatWidget = dynamic(
-  () => import("@/components/AiChatWidget").then((mod) => mod.AiChatWidget),
-  { ssr: false }
-);
+import { AiChatClientWrapper } from "@/components/AiChatClientWrapper";
 
 const dmSans = DM_Sans({
   variable: "--font-portal",
@@ -67,9 +61,7 @@ export default function RootLayout({
         <QueryProvider>
           <I18nProvider>
             {children}
-            <Suspense fallback={null}>
-              <AiChatWidget />
-            </Suspense>
+            <AiChatClientWrapper />
           </I18nProvider>
         </QueryProvider>
       </body>
